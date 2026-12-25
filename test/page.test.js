@@ -10,7 +10,7 @@ const os = require('os');
 const path = require('path');
 const Module = require('module');
 const EventEmitter = require('events');
-const APP = path.join(__dirname, '..', 'apps', 'markwwd_mtrack'), KIT = path.join(__dirname, '..', 'kit', 'runtime');
+const APP = path.join(__dirname, '..', 'apps', 'vitamin663_mtrack'), KIT = path.join(__dirname, '..', 'kit', 'runtime');
 const spec = JSON.parse(fs.readFileSync(path.join(APP, 'app.json'), 'utf8'));
 
 // the kit is beside the app only in a build: ./kit/x is kit/runtime/x here, and main.js gets a kit that hands over what it is given

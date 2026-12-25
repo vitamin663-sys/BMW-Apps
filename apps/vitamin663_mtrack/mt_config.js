@@ -322,7 +322,7 @@ const FILES = { kill: 'DISABLE', history: 'car_signals.json', probeMark: 'car_si
 /** cluster-render: the socket (overridable only for the emulator) and the version this app needs. */
 const RENDERER = {
     socket: process.env.MTRACK_CR_SOCKET || '/dev/shm/cluster-render/render.sock',
-    app: 'markwwd_mtrack',
+    app: 'vitamin663_mtrack',
 };
 
 /** The background's three layers side by side (panel px): the wings with all that is on them end inside the outer two. */

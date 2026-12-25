@@ -9,7 +9,7 @@
  * Four parts, nothing talks to a car:
  *   - a stand-in cluster-render (fake_cluster_render.js) on a Unix socket: the app's real messages, limits and states
  *   - simulated vehicle signals (the app's own diesel model, mt_sim.js, or manual values) sent as the car's raw
- *     SOME/IP fields through the emulator-only feed (apps/markwwd_mtrack/mt_emufeed.js)
+ *     SOME/IP fields through the emulator-only feed (apps/vitamin663_mtrack/mt_emufeed.js)
  *   - the centre screen: the MGU App Kit's own emulator (kit/tools/emu.js) running the built app
  *   - the page (emulator/page): draws the panel with the app's real GLSL shaders and text layers in WebGL over a
  *     stand-in of BMW's own cluster, with the hood line, telltales and controls for every scenario
@@ -26,7 +26,7 @@ const { spawn, fork } = require('child_process');
 const { FakeClusterRender } = require('./fake_cluster_render');
 
 const ROOT = path.resolve(__dirname, '..');
-const APP_ID = 'markwwd_mtrack';
+const APP_ID = 'vitamin663_mtrack';
 const APP = path.join(ROOT, 'apps', APP_ID);
 const { DieselSim } = require(path.join(APP, 'mt_sim'));
 

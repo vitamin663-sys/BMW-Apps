@@ -2,13 +2,13 @@
   "schema": 1,
   "components": [
     {
-      "id": "markwwd_mtrack",
+      "id": "vitamin663_mtrack",
       "kind": "app",
-      "path": "apps/markwwd_mtrack",
+      "path": "apps/vitamin663_mtrack",
       "manifest": "app.json",
       "icon": "icon.png",
-      "title": "M Track",
-      "description": "A digital cluster for iDrive 7 by markwwd, in the layout of BMW's M cluster: rev brackets, a large gear with km/h and optional mph, tyre pressures, fuel and oil dials, shift lights, a BC panel, per driving mode. Needs cluster-render (robertnisipeanu/idrive-apps).",
+      "title": "M Track Custom",
+      "description": "A digital cluster for iDrive 7, forked by vitamin663-sys from M Track by markwwd, in the layout of BMW's M cluster: rev brackets, a large gear with km/h and optional mph, tyre pressures, fuel and oil dials, shift lights, a BC panel, per driving mode. Needs cluster-render (robertnisipeanu/idrive-apps).",
       "mguHmi": [
         "ID7"
       ],

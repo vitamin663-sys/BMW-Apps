@@ -600,8 +600,8 @@ class Page {
     }
     aboutTab(cv, bottom) {
         this.title(cv, CX, 74, 'About');
-        cv.text('M Track', CX, 124, 40, '#ffffff', { font: 'bold', literal: true });
-        cv.text('by markwwd \u00b7 version ' + this.version(), CX + 150, 122, 18, COL.accentHi, { literal: true });
+        cv.text('M Track Custom', CX, 124, 32, '#ffffff', { font: 'bold', literal: true });
+        cv.text('vitamin663-sys (Fork) / original by markwwd \u00b7 version ' + this.version(), CX + 290, 122, 16, COL.accentHi, { literal: true });
         const lines = [
             'A cluster theme for BMW iDrive 7 (MGU, KOMBI4) in the layout of the M cluster, drawn through cluster-render.',
             'Read-only: M Track never writes to the car, codes nothing and changes no firmware.',

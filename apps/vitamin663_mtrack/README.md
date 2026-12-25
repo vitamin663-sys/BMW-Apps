@@ -1,4 +1,4 @@
-# M Track (`markwwd_mtrack`) 0.6.0
+# M Track Custom (`vitamin663_mtrack`) 0.6.1
 
 <img src="icon.png" width="72" align="left" alt="M Track icon">
 
@@ -36,3 +36,5 @@ included (0.5.0 too), and in 0.5.5 the cruise control in the tyre pressures' pla
 See [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md). `NOTICE` lists the third-party parts that ship in the
 package. `mt_emufeed.js` is the emulator's signal feed: it ships, but loads only when `MTRACK_EMU_FEED` is set,
 which never happens on a car.
+
+Fork by vitamin663-sys. Original by markwwd.

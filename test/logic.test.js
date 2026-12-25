@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('assert');
-const A = '../apps/markwwd_mtrack/';
+const A = '../apps/vitamin663_mtrack/';
 const D = require(A + 'mt_decode');
 const R = require(A + 'mt_rpm');
 const M = require(A + 'mt_modes');
@@ -542,7 +542,7 @@ module.exports = {
     'the build adds a signal only when BMW\'s interface generator took it in a trial that can be trusted; else only for what a car installed with'() {
         const cp = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
         if (cp.spawnSync('python3', ['--version']).error) return;       // no Python here (the car's test run): the PC covers it
-        const app = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'apps', 'markwwd_mtrack', 'app.json'), 'utf8'));
+        const app = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'apps', 'vitamin663_mtrack', 'app.json'), 'utf8'));
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mt-prep-'));
         // two signals as if no car had installed with them yet
         app.signalsToTry = { 'de.bmw.infotainment.KombiInterface_2': { ccList: 'rs' }, 'de.bmw.body.DoorsWindowsRoofMirrors': app.signals['de.bmw.body.DoorsWindowsRoofMirrors'] };

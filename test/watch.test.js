@@ -5,7 +5,7 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const A = path.join(__dirname, '..', 'apps', 'markwwd_mtrack') + path.sep;
+const A = path.join(__dirname, '..', 'apps', 'vitamin663_mtrack') + path.sep;
 const P = require(A + 'mt_probe'), M = require(A + 'mt_members'), S = require(A + 'mt_sign');
 
 const DDS = 'de.x.DisplayDataServer', PEDAL = 'de.x.Pedal', TSD = 'de.x.TrafficSignDisplayControl';

@@ -3,7 +3,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
-const APP = path.join(ROOT, 'apps', 'markwwd_mtrack');
+const APP = path.join(ROOT, 'apps', 'vitamin663_mtrack');
 const app = JSON.parse(fs.readFileSync(path.join(APP, 'app.json'), 'utf8'));
 const repo = JSON.parse(fs.readFileSync(path.join(ROOT, 'mgu-repo.json'), 'utf8'));
 const { SUBSCRIPTIONS } = require(path.join(APP, 'mt_signals'));
@@ -27,11 +27,11 @@ function jsFiles() { return fs.readdirSync(APP).filter((f) => /^(mt_.*|main)\.js
 
 module.exports = {
     'identity: id, version, logging id, vendor'() {
-        assert.strictEqual(app.id, 'markwwd_mtrack');
-        assert.strictEqual(app.title, 'M Track');
-        assert.strictEqual(app.version, '0.6.0');
-        assert.ok(/^[A-Z0-9]{4}$/.test(app.loggingId));
-        assert.strictEqual(app.vendor, 'markwwd');
+        assert.strictEqual(app.id, 'vitamin663_mtrack');
+        assert.strictEqual(app.title, 'M Track Custom');
+        assert.strictEqual(app.version, '0.6.1');
+        assert.strictEqual(app.loggingId, 'V6MT');
+        assert.strictEqual(app.vendor, 'vitamin663-sys (Fork)');
         assert.strictEqual(app.autostart, true);
     },
     'signals in app.json are exactly what mt_signals subscribes, with proven flags'() {
@@ -89,10 +89,10 @@ module.exports = {
     },
     'mgu-repo.json lists the app with its build and requirements'() {
         assert.strictEqual(repo.schema, 1);
-        const c = repo.components.find((x) => x.id === 'markwwd_mtrack');
+        const c = repo.components.find((x) => x.id === 'vitamin663_mtrack');
         assert.ok(c, 'component listed');
         assert.strictEqual(c.kind, 'app');
-        assert.strictEqual(c.path, 'apps/markwwd_mtrack');
+        assert.strictEqual(c.path, 'apps/vitamin663_mtrack');
         assert.deepStrictEqual(c.mguHmi, ['ID7']);
         assert.ok(c.requires && c.requires['cluster-render'], 'requires cluster-render');
         // the Store runs M Track's own entry, which runs the kit's build (and the kit's folders are what it reads)

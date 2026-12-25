@@ -1,7 +1,9 @@
 # Install, update, remove, recover
 
-M Track installs through the community **MGU Store** on an iDrive 7 head unit (MGU). It is a normal Store app:
+M Track Custom installs through the community **MGU Store** on an iDrive 7 head unit (MGU). It is a normal Store app:
 it adds nothing to the head unit's system partition and codes nothing in the car.
+
+Before installing, switch off the original M Track and disable its automatic start or remove it. Only one cluster app should run. Recheck all settings while parked.
 
 ## What you need
 
@@ -20,12 +22,12 @@ it adds nothing to the head unit's system partition and codes nothing in the car
 
 1. In the Store: **Settings → Add source**, enter `robertnisipeanu/idrive-apps` (if it is not there yet), and
    install **Cluster renderer** (cluster-render).
-2. **Settings → Add source**, enter `markwwd/bmw-apps` and pick the branch **`main`** (the repository's default
+2. **Settings → Add source**, enter `vitamin663-sys/BMW-Apps` and pick the branch **`main`** (the repository's default
    branch: every update goes there). A source added earlier on another branch gets no more updates: remove it and
    add it again on `main`.
-3. Pick **M Track**, Install. The head unit builds it from this repository with its own BMW SDK (nothing from BMW
+3. Pick **M Track Custom**, Install. The head unit builds it from this repository with its own BMW SDK (nothing from BMW
    is in this repository), and installs the renderer it requires.
-4. Open **M Track** from the Apps menu once, parked. Then follow the parked test in
+4. Open **M Track Custom** from the Apps menu once, parked. Then follow the parked test in
    [VERIFICATION.md](VERIFICATION.md).
 
 M Track starts with the car by itself from then on. With Diagnostics → *Start with the car* off it starts when you open it.
@@ -39,9 +41,7 @@ refused the new version and the Store kept the one you had, which goes on workin
 asked for signals of the car that BMW's installer does not give. From 0.3.3 the build tries each such signal on the
 head unit first and leaves out what the installer would refuse; *Diagnostics → Car signals* shows what it did.
 
-**From a version before 0.3.0:** 0.3.0 has a new app id (`markwwd_mtrack`), so the Store lists it as a new app and
-the earlier one does not update to it. Remove the earlier **M Track** first (Store → M Track → Remove), then install
-the new one: two copies would both try to draw on the cluster. Its settings start from their defaults.
+The custom app has a separate ID and starts with fresh settings.
 
 ## Turn it off without removing it (fastest first)
 
@@ -52,7 +52,7 @@ the new one: two copies would both try to draw on the cluster. Its settings star
 
 ## Remove
 
-MGU Store → **M Track** → **Remove**. The app and its data go; BMW's cluster is as before. cluster-render and the
+MGU Store → **M Track Custom** → **Remove**. The app and its data go; BMW's cluster is as before. cluster-render and the
 GPU renderer stay (other apps may use them); remove them in the Store if you want, cluster-render last.
 
 ## Recovery

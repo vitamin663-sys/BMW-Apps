@@ -17,7 +17,7 @@ let chromium;
 try { chromium = require('playwright').chromium; } catch (e) { console.error('needs playwright (npm i -g playwright)'); process.exit(2); }
 
 const ROOT = path.resolve(__dirname, '..');
-const { FILES } = require('../apps/markwwd_mtrack/mt_config');
+const { FILES } = require('../apps/vitamin663_mtrack/mt_config');
 const OUT = path.join(ROOT, 'screenshots');
 const args = process.argv.slice(2);
 const nodeArg = args.indexOf('--node') >= 0 ? args[args.indexOf('--node') + 1] : null;
@@ -44,8 +44,8 @@ const otherPages = ['trip', 'range', 'dist', 'temps'];
  * What a scenario looks at besides the decision (`is`, a function of what the renderer has now: seen()): "showing" alone
  * would pass with the very thing missing that the scenario is about.
  */
-const { SHIFT, CAR } = require('../apps/markwwd_mtrack/mt_config');
-const V = require('../apps/markwwd_mtrack/mt_view'), Rpm = require('../apps/markwwd_mtrack/mt_rpm');
+const { SHIFT, CAR } = require('../apps/vitamin663_mtrack/mt_config');
+const V = require('../apps/vitamin663_mtrack/mt_view'), Rpm = require('../apps/vitamin663_mtrack/mt_rpm');
 /** The gear by the glyphs it is drawn with: the view's own, for each gear there is. */
 const GEARS = {};
 const UP = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -177,7 +177,7 @@ let srv = null, browser = null;
 async function main() {
     fs.mkdirSync(OUT, { recursive: true });
     // a run cut off while the app subscribed the car's signals leaves its mark, and the next start leaves them alone
-    try { fs.unlinkSync(path.join(ROOT, 'emulator', '.data', 'markwwd_mtrack', FILES.probeMark)); } catch (e) { /* none */ }
+    try { fs.unlinkSync(path.join(ROOT, 'emulator', '.data', 'vitamin663_mtrack', FILES.probeMark)); } catch (e) { /* none */ }
     const sargs = [path.join(__dirname, 'server.js'), '--no-centre', '--port', String(PORT), '--quiet'];
     if (nodeArg) sargs.push('--node', nodeArg);
     srv = spawn(process.execPath, sargs, { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });

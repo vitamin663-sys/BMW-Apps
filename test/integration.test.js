@@ -7,12 +7,12 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const A = '../apps/markwwd_mtrack/';
+const A = '../apps/vitamin663_mtrack/';
 const { Engine } = require(A + 'mt_engine');
 const V = require(A + 'mt_view');
 const LAYERS = V.EFFECTS.length + V.TEXTS.length, SHOWN = LAYERS - 2;     // (LIM ASSIST's and the cruise control's stay hidden: no state from this car)
 const { FakeClusterRender } = require('../emulator/fake_cluster_render');
-const app = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'apps', 'markwwd_mtrack', 'app.json'), 'utf8'));
+const app = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'apps', 'vitamin663_mtrack', 'app.json'), 'utf8'));
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(fn, ms, what) {
@@ -51,7 +51,7 @@ function rig(over) {
         src.feed(CDS, 'statusEngineSpeed2', { actualValueRPMEngineCrankshaft: 2100 * 4 });
         src.feed(FES, 'statusFESVehicleDynamicSwitchHMI', { actualValueModeDrivingExperience: car.mode });
     }, 80);
-    const ours = () => { let c = null; cr.clients.forEach((x) => { if (x.app === 'markwwd_mtrack') c = x; }); return c; };
+    const ours = () => { let c = null; cr.clients.forEach((x) => { if (x.app === 'vitamin663_mtrack') c = x; }); return c; };
     return {
         dir, cr, src, st, eng, ours, car,
         stopSpeed: () => { speed = false; }, startSpeed: () => { speed = true; },

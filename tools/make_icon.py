@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw M Track's app icon: apps/markwwd_mtrack/icon.png (140 x 140, transparent).
+"""Draw M Track's app icon: apps/vitamin663_mtrack/icon.png (140 x 140, transparent).
 
 Original artwork in the manner of iDrive 7's own app icons (bright silver-white line art, no tile): the theme's two
 mirrored rev brackets, traced with the same contour as the cluster's (mt_config BRACKET: a band whose outer edge
@@ -11,7 +11,7 @@ import math, os
 from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(os.path.dirname(HERE), 'apps', 'markwwd_mtrack', 'icon.png')
+OUT = os.path.join(os.path.dirname(HERE), 'apps', 'vitamin663_mtrack', 'icon.png')
 S = 4                     # supersampling
 N = 140 * S
 

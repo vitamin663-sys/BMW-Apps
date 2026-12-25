@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('assert');
-const A = '../apps/markwwd_mtrack/';
+const A = '../apps/vitamin663_mtrack/';
 const C = require(A + 'mt_config');
 const V = require(A + 'mt_view');
 const R = require(A + 'mt_rpm');
@@ -437,7 +437,7 @@ module.exports = {
         assert.deepStrictEqual(build(T0, { carBadge: false }).uniforms.bg.u_badgeWin, [0, 0, 0, 0]);
         assert.deepStrictEqual(onPanel(build(T0, { badgeWindowX: 920, badgeWindowY: 120 }).uniforms.bg.u_badgeWin).slice(0, 2), [920, 120]);
         // the car runs with every setting at its app.json default: those must be the measured place (0.2.0 shipped 900/90)
-        const app = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'apps', 'markwwd_mtrack', 'app.json'), 'utf8'));
+        const app = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'apps', 'vitamin663_mtrack', 'app.json'), 'utf8'));
         const defaults = {};
         app.settings.forEach((x) => { defaults[x.key] = x.default; });
         assert.deepStrictEqual(build(T0, defaults).uniforms.bg.u_badgeWin, [bw.x, bw.y, bw.w, bw.h], 'app.json defaults = C.CAR.badgeWindow');
@@ -651,7 +651,7 @@ module.exports = {
         const B = A.bars, n = B.max, len = B.lead + B.tail - B.gap + n * (B.h + B.gap) + B.grow * n * (n - 1) / 2, foot = A.half + A.slope * len, r = A.rect;
         const past = A.glow.reach[1];
         assert.ok(A.cx - foot - past >= r.x - 1 && A.cx + foot + past <= r.x + r.w + 1 && A.top + len + past <= r.y + r.h, 'four steps and their glow: ' + foot + ' x ' + len);
-        const art = require('../apps/markwwd_mtrack/mt_art_car');
+        const art = require('../apps/vitamin663_mtrack/mt_art_car');
         assert.ok(A.car[0] >= r.x && A.car[1] >= r.y && A.car[0] + art.w <= r.x + r.w && Math.abs(A.car[0] + art.w / 2 - A.cx) < 1 && A.car[1] + art.h > A.top, 'the car in the middle, on its surface');
         assert.strictEqual(art.pixels().length, art.w * art.h * 4);
         const z = Geo.zoomOf('left'), wing = (x, y) => { const p = Geo.toDesign(z, x, y); return -Geo.wingDistance(p[0], p[1]); };

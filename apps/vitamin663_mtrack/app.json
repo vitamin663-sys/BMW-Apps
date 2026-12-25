@@ -1,16 +1,16 @@
 {
-  "id": "markwwd_mtrack",
-  "title": "M Track",
-  "description": "A digital cluster for iDrive 7 in the layout of BMW's M cluster: rev brackets, a large gear with km/h and optional mph, tyre pressures, fuel and oil dials, shift lights and a BC panel, per driving mode. By markwwd.",
-  "version": "0.6.0",
-  "vendor": "markwwd",
-  "loggingId": "OAMT",
+  "id": "vitamin663_mtrack",
+  "title": "M Track Custom",
+  "description": "A digital cluster for iDrive 7 in the layout of BMW's M cluster: rev brackets, a large gear with km/h and optional mph, tyre pressures, fuel and oil dials, shift lights and a BC panel, per driving mode. Fork by vitamin663-sys. Original by markwwd.",
+  "version": "0.6.1",
+  "vendor": "vitamin663-sys (Fork)",
+  "loggingId": "V6MT",
   "autostart": true,
   "iconGlyph": "MT",
   "texts": {
     "de": {
-      "title": "M Track",
-      "description": "Ein digitales Kombiinstrument für iDrive 7 im Layout von BMWs M-Kombiinstrument: Drehzahlklammern, großer Gang mit km/h und optional mph, Reifendrücke, Tank- und Öltemperaturanzeige, Schaltblitze und ein BC-Feld, je Fahrmodus. Von markwwd."
+      "title": "M Track Custom",
+      "description": "Ein digitales Kombiinstrument für iDrive 7 im Layout von BMWs M-Kombiinstrument: Drehzahlklammern, großer Gang mit km/h und optional mph, Reifendrücke, Tank- und Öltemperaturanzeige, Schaltblitze und ein BC-Feld, je Fahrmodus. Fork von vitamin663-sys. Original von markwwd."
     }
   },
   "signals": {
@@ -79,7 +79,7 @@
     {
       "name": "MAIN",
       "kind": "canvas",
-      "title": "M Track",
+      "title": "M Track Custom",
       "buttons": [
         [
           "BTN_SETTINGS",

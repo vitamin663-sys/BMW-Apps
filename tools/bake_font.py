@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bake M Track's signed-distance-field glyph atlases.
 
-    python3 tools/bake_font.py            # writes apps/markwwd_mtrack/mt_font_num.js and mt_font_lbl.js
+    python3 tools/bake_font.py            # writes apps/vitamin663_mtrack/mt_font_num.js and mt_font_lbl.js
 
 The car never rasterises fonts. Here, at build time on the developer's machine, each glyph is drawn large,
 turned into a signed distance field (0.5 on the outline, `sdf` atlas px either side) and packed into one R8
@@ -24,7 +24,7 @@ from scipy import ndimage
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SRC = os.path.join(HERE, 'fonts-src')
-OUT = os.path.join(ROOT, 'apps', 'markwwd_mtrack')
+OUT = os.path.join(ROOT, 'apps', 'vitamin663_mtrack')
 
 FACES = {
     # big readouts: gear, speed, scale numerals, panel values. Saira at weight 700, width 125: wide and square,

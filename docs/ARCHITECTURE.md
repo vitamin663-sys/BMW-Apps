@@ -17,7 +17,7 @@
                                      mt_page + mt_preview (centre screen, MGU App Kit canvas)
 ```
 
-## Modules (apps/markwwd_mtrack)
+## Modules (apps/vitamin663_mtrack)
 
 | File | Role |
 |---|---|

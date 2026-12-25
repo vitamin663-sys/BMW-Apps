@@ -8,12 +8,12 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const EventEmitter = require('events');
-const A = '../apps/markwwd_mtrack/';
+const A = '../apps/vitamin663_mtrack/';
 const { Engine } = require(A + 'mt_engine');
 const C = require(A + 'mt_config');
 const V = require(A + 'mt_view');
 const Slots = require(A + 'mt_slots');
-const app = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'apps', 'markwwd_mtrack', 'app.json'), 'utf8'));
+const app = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'apps', 'vitamin663_mtrack', 'app.json'), 'utf8'));
 
 const quiet = { info() {}, warn() {}, error() {}, debug() {} };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -1319,7 +1319,7 @@ module.exports = {
         });
     },
     'every age is counted on a clock nobody sets: no module of the app takes the time of day for it'() {
-        const dir = path.join(__dirname, '..', 'apps', 'markwwd_mtrack');
+        const dir = path.join(__dirname, '..', 'apps', 'vitamin663_mtrack');
         fs.readdirSync(dir).filter((f) => /^(mt_|main).*\.js$/.test(f) && f !== 'mt_emufeed.js').forEach((f) => {
             const code = fs.readFileSync(path.join(dir, f), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '').replace(/new Date\(Date\.now\(\) - [^)]*\)\)/g, '');
             assert.ok(!/Date\.now/.test(code), f);

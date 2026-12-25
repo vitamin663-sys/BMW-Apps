@@ -1,6 +1,8 @@
-<p align="center"><img src="apps/markwwd_mtrack/icon.png" width="96" alt="M Track icon"></p>
+<p align="center"><img src="apps/vitamin663_mtrack/icon.png" width="96" alt="M Track icon"></p>
 
-<h1 align="center">M Track</h1>
+<h1 align="center">M Track Custom</h1>
+
+**0.6.1 by vitamin663-sys (Fork)** of [M Track by markwwd](https://github.com/markwwd/BMW-Apps). Adds 52 L, bar/psi selection and direct TPMS temperature readings. Stop the original app and disable its automatic start before installing. See [installation](docs/INSTALL.md).
 
 <p align="center"><b>A digital instrument cluster for BMW iDrive 7 in the layout of the M cluster, by markwwd.</b><br>
 An MGU Store app for the KOMBI4 live-cockpit cluster (1920 × 720), built for a G21 320d.</p>
@@ -162,7 +164,7 @@ own list, **SETTINGS** at the top). Parked only: **Play demo** (a simulated dies
 ## Install
 
 In the MGU Store, add the source `robertnisipeanu/idrive-apps` and install **cluster-render** (0.9.0 or newer).
-Then add the source `markwwd/bmw-apps` on its branch **`main`** (where every update goes) and install **M Track**. Open it once, parked, and follow the parked test.
+Then add the source `vitamin663-sys/BMW-Apps` on its branch **`main`** (where every update goes) and install **M Track Custom**. Open it once, parked, and follow the parked test.
 Update, remove and recovery are covered in [docs/INSTALL.md](docs/INSTALL.md).
 
 ## For developers
@@ -177,7 +179,7 @@ npm run build                                    # the Store's build, locally (i
 
 | Path | |
 |---|---|
-| [`apps/markwwd_mtrack`](apps/markwwd_mtrack) | the app: `app.json`, `main.js`, modules `mt_*.js` ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)) |
+| [`apps/vitamin663_mtrack`](apps/vitamin663_mtrack) | the app: `app.json`, `main.js`, modules `mt_*.js` ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)) |
 | [`emulator`](emulator) | stand-in cluster-render, simulated signals, the WebGL cluster page, scenario runner ([docs/EMULATOR.md](docs/EMULATOR.md)) |
 | [`test`](test) | dependency-free tests, Node 8 and current Node |
 | [`kit`](kit) | the MGU App Kit (MIT), vendored unmodified ([kit/NOTICE.md](kit/NOTICE.md)) |

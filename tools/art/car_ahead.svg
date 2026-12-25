@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 540" width="640" height="540">
 <!-- The car ahead, for the cruise control's picture (mt_config PANELS.acc): original artwork, a silver saloon from behind and a
-     little above, no maker's badge. Baked into apps/markwwd_mtrack/mt_art_car.js by tools/bake_car.js. -->
+     little above, no maker's badge. Baked into apps/vitamin663_mtrack/mt_art_car.js by tools/bake_car.js. -->
 <defs>
   <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".25" stop-color="#cfd4da"/><stop offset="1" stop-color="#aab1ba"/></linearGradient>
   <linearGradient id="pillar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9edf1"/><stop offset="1" stop-color="#f8fafb"/></linearGradient>

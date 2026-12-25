@@ -1,7 +1,7 @@
 'use strict';
 /* What the cluster shows, read from cluster-render's status text. Node 8 compatible. */
 const assert = require('assert');
-const S = require('../apps/markwwd_mtrack/mt_slots');
+const S = require('../apps/vitamin663_mtrack/mt_slots');
 
 const PANEL = 'target panel: slot 0x203 scene 0x10004f8 1920x720: ';
 const text = (state, slots) => ['cluster-render 0.10.0 up 812 s', 'target hud: slot 0x373 scene 0x1000400 480x240: idle', PANEL + state].concat(slots, ['']).join('\n');

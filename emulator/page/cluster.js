@@ -436,7 +436,7 @@
     function chips() {
         const el = document.getElementById('chips');
         if (!scene) { el.innerHTML = '<span class="chip bad">no data</span>'; return; }
-        const st = scene.panel.state, ours = scene.clients.find((c) => c.app === 'markwwd_mtrack');
+        const st = scene.panel.state, ours = scene.clients.find((c) => c.app === 'vitamin663_mtrack');
         const layers = ours ? ours.layers : [];
         const shown = layers.filter((l) => l.state === 'shown').length, err = layers.filter((l) => l.state === 'error').length;
         const items = [
