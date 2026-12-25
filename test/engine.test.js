@@ -1305,7 +1305,7 @@ module.exports = {
         r.feed('de.bmw.infotainment.vehicle.Vehicle', 'statusDayNightChangeOver', { dayNightChangeOver: 'KEINE_AENDERUNG' });
         assert.strictEqual(r.eng.tele.get('dayNight'), 'night');
     },
-    'tyres: the unit from an inflated tyre holds, so a flat one reads (and temperatures follow psi)'() {
+    'tyres: the unit from an inflated tyre holds, so a flat one reads (temperature is independent)'() {
         const r = rig();
         const P = 'de.bmw.infotainment.vehicle.TPMS';
         r.feed(P, 'statusTyrePressure', { actualValuePressureTyreFLH: 25, actualValuePressureTyreFRH: 25, actualValuePressureTyreRLH: 26, actualValuePressureTyreRRH: 26 });
@@ -1313,8 +1313,10 @@ module.exports = {
         assert.strictEqual(r.eng.tele.get('tyreP').FR, 0.3);
         const p = rig();
         p.feed(P, 'statusTyrePressure', { actualValuePressureTyreFLH: 360 });           // 36 psi
-        p.feed(P, 'statusTyreTemperature', { actualValueTemperatureTyreFLH: 120 });      // 80 F
-        assert.ok(Math.abs(p.eng.tele.get('tyreT').FL - 26.67) < 0.01);
+        [r, p].forEach(car => {
+            car.feed(P, 'statusTyreTemperature', { actualValueTemperatureTyreFLH: 24 });
+            assert.strictEqual(car.eng.tele.get('tyreT').FL, 24);
+        });
     },
     'every age is counted on a clock nobody sets: no module of the app takes the time of day for it'() {
         const dir = path.join(__dirname, '..', 'apps', 'markwwd_mtrack');
@@ -1339,13 +1341,13 @@ module.exports = {
     },
     async 'what a provider said last is dropped once it has gone: dashes, not an old gear, tyre pressure or temperature'() {
         const r = await carRig({ leftBlock: 'tyres' }), e = r.eng;
-        r.set.val = { statusTyrePressure: tyres('actualValuePressureTyre', 24), statusTargetTyrePressure: tyres('targetPressureTyre', 24), statusTyreTemperature: tyres('actualValueTemperatureTyre', 65) };
+        r.set.val = { statusTyrePressure: tyres('actualValuePressureTyre', 24), statusTargetTyrePressure: tyres('targetPressureTyre', 24), statusTyreTemperature: tyres('actualValueTemperatureTyre', 25) };
         r.show(52, 'D');
         r.feed(V2, 'statusVehiclePartType', { statusEngineType: 1 });
         r.feed(CDS, 'statusEngineTemperature', { actualValueTemperatureEngineCoolant: 140, actualValueTemperatureEngineOil: 140 });
         const engine = e.tele.get('engine');
         await r.driveAsync(15000, 52);
-        assert.deepStrictEqual([r.text('pFL'), e.tele.get('stage')], ['2.4', 'D']);
+        assert.deepStrictEqual([r.text('pFL'), r.text('tFL'), e.tele.get('stage')], ['2.4', '25', 'D']);
         // TPMS answers no more, though it is there: gone after two and a half reads
         r.set.val = {};
         await r.driveAsync(C.TIMING.tyreStaleMs - 11000, 52);

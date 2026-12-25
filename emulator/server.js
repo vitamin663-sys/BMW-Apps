@@ -184,7 +184,7 @@ function sendSlow() {
     if (!Car.lost.tyres) {
         // TPMS (x0.1 bar, temperature + 40): the tyres warm from the 4.5 degC morning over the first minutes of the drive
         const warm = Math.min(1, (Car.at !== null ? Car.at : (Date.now() - Car.t0) / 1000) / 120);
-        const T = (base) => Math.round(base + 40 + warm * 14);
+        const T = (base) => Math.round(base + warm * 14);
         // read by the app's getter every 10 s, never notified
         setOnly(IF.TPMS, 'statusTyrePressure', { actualValuePressureTyreFLH: 25 + Math.round(warm), actualValuePressureTyreFRH: Car.tyreLow ? 19 : 25 + Math.round(warm),
             actualValuePressureTyreRLH: 27 + Math.round(warm), actualValuePressureTyreRRH: 27 + Math.round(warm) });

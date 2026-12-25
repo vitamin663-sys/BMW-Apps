@@ -173,14 +173,12 @@ function tyrePressures(v, prefix, unit) {
     CORNERS.forEach((c) => { const x = u ? tyreBar(raw(c), u) : null; out[c] = x ? x.bar : null; });
     return out;
 }
-/** TPMS statusTyreTemperature.actualValueTemperatureTyre..H: raw - 40 in the car's degrees (F where it shows psi). */
-function tyreTemps(v, fahrenheit) {
+/** TPMS statusTyreTemperature.actualValueTemperatureTyre..H: pass through the reported value independently of pressure units. */
+function tyreTemps(v) {
     const out = {};
     CORNERS.forEach((c) => {
         const r = v && typeof v === 'object' ? v['actualValueTemperatureTyre' + c + 'H'] : null;
-        let t = num(r) && r >= 0 && r < 65532 ? r - 40 : null;
-        if (t !== null && fahrenheit) t = (t - 32) * 5 / 9;
-        out[c] = t !== null && t >= -45 && t <= 160 ? t : null;
+        out[c] = num(r) && r >= -45 && r <= 160 ? r : null;
     });
     return out;
 }

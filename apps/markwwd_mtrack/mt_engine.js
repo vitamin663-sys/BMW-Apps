@@ -373,7 +373,7 @@ class Engine extends EventEmitter {
                 t.set(k, D.anyCorner(x) ? x : null);
                 break;
             }
-            case 'statusTyreTemperature': { const x = D.tyreTemps(v, this.tyreUnit === 'psi'); if (polled) this.tyreRead.tyreT = true; t.set('tyreT', D.anyCorner(x) ? x : null); break; }
+            case 'statusTyreTemperature': { const x = D.tyreTemps(v); if (polled) this.tyreRead.tyreT = true; t.set('tyreT', D.anyCorner(x) ? x : null); break; }
             case 'ExteriorTemperature': t.set('outside', D.ambient(v)); break;
             case 'statusBordcomputerAverage': { const x = D.bcAverage(v); t.set('consumption', x.consumption); t.set('avgSpeed', x.avgSpeed); break; }
             case 'statusBordcomputerTravelData': { const x = D.bcTravel(v); t.set('tripKm', x.tripKm); t.set('tripMin', x.tripMin); break; }
