@@ -454,6 +454,16 @@
       ]
     },
     {
+      "key": "pressureUnit",
+      "label": "Tyre pressure unit",
+      "type": "choice",
+      "default": "bar",
+      "options": [
+        ["bar", "bar"],
+        ["psi", "psi"]
+      ]
+    },
+    {
       "key": "speedCal",
       "label": "Speed calibration",
       "type": "number",

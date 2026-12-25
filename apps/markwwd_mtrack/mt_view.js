@@ -391,11 +391,14 @@ function build(input) {
     TX.unit2 = { text: mph ? 'mph' : '', color: unit };
     TX.off = { text: hasRpm && input.rpm < 1 && !tri && !doorView ? 'OFF' : '', color: label };      // the triangle takes OFF's place
     // left: tyres (pressure over temperature per corner; amber well under the car's own target) or two readouts
-    TX.tyreBar = { text: tyres ? 'bar' : '', color: label };
+    const pressureUnit = get('pressureUnit') === 'psi' ? 'psi' : 'bar';
+    TX.tyreBar = { text: tyres ? pressureUnit : '', color: label };
     TX.tyreDeg = { text: tyres ? '\u00b0C' : '', color: label };
     const tp = t.tyreP || {}, tt = t.tyreT || {}, tg = t.tyreTarget || {};
     D.CORNERS.forEach((c) => {
-        const pv = Fm.bar(tp[c]), low = num(tp[c]) && num(tg[c]) && tp[c] < tg[c] - 0.3;
+        // Convert only for display. Targets and the low-pressure threshold stay in bar.
+        const pressure = pressureUnit === 'psi' && num(tp[c]) ? tp[c] * 14.5038 : tp[c];
+        const pv = Fm.bar(pressure), low = num(tp[c]) && num(tg[c]) && tp[c] < tg[c] - 0.3;
         TX['p' + c] = { text: tyres ? pv : '', color: low ? accent : valueCol(pv) };
         const tv = Fm.temp(tt[c]);
         TX['t' + c] = { text: tyres ? tv : '', color: tv === Fm.DASH ? dim : rgba(pal.value, bright * 0.86) };

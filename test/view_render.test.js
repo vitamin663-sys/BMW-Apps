@@ -167,6 +167,18 @@ module.exports = {
         assert.strictEqual(off.texts.r1Unit.text, 'l/100 km');
         assert.strictEqual(off.texts.odoValue.text, '23810');
     },
+    'view: pressure units change only the readings and header'() {
+        const bar = build(T0).texts, psi = build(T0, { pressureUnit: 'psi' }).texts;
+        assert.strictEqual(bar.tyreBar.text, 'bar');
+        assert.strictEqual(psi.tyreBar.text, 'psi');
+        assert.deepStrictEqual(['FL', 'FR', 'RL', 'RR'].map(c => psi['p' + c].text), ['37.7', '27.6', '36.3', '36.3']);
+        assert.deepStrictEqual(psi.pFR.color, bar.pFR.color);
+        assert.deepStrictEqual(psi.tFL, bar.tFL);
+        const partial = build(Object.assign({}, T0, { tyreP: { FL: 0 } }), { pressureUnit: 'psi' }).texts;
+        assert.strictEqual(partial.pFL.text, '0.0');
+        assert.strictEqual(partial.pFR.text, '--');
+    },
+
     'view: the M layout\'s own readouts: km/h and mph, OFF, the setup bars, the tyres'() {
         const v = build(T0);
         assert.strictEqual(v.texts.speed2.text, '');
