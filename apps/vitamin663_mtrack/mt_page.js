@@ -245,6 +245,18 @@ class Page {
         const base = y + Math.round(h / 2) + 6;
         cv.roundRect(x, y, w, h, 10, '#ffffff06');
         cv.text(it.label, x + 18, base, 17, COL.text, { literal: true });
+        if (key === 'tankLitres') {
+            const mid = x + w - 130;
+            const adjust = (delta) => {
+                const current = this.get(key);
+                const next = current + delta;
+                if (it.steps.indexOf(next) >= 0) this.set(key, next);
+            };
+            this.button(cv, mid - 114, y, 68, h, '-', () => adjust(-1), 'tankLess');
+            cv.text(this.get(key) + ' L', mid, base, 18, COL.accentHi, { align: 'center', literal: true });
+            this.button(cv, mid + 46, y, 68, h, '+', () => adjust(1), 'tankMore');
+            return;
+        }
         if (it.type === 'bool') {
             const on = this.get(key) === true;
             const sx = x + w - 70, sy = y + Math.round((h - 24) / 2);

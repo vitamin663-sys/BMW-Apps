@@ -115,6 +115,34 @@ function go(S, key) {
 }
 
 const tests = {
+    async 'tank size: adjust litres in place by touch and controller, respecting saved values and limits'() {
+        const S = screen();
+        try {
+            S.page.goTab('look');
+            S.draw();
+            assert.strictEqual(S.s.get('tankLitres'), 50);
+            S.tapOn('btn:tankMore');
+            S.draw();
+            assert.strictEqual(S.s.get('tankLitres'), 51);
+            go(S, 'btn:tankLess');
+            await S.press();
+            assert.strictEqual(S.s.get('tankLitres'), 50);
+            assert.ok(!S.d.sheet);
+            for (const n of [1, 100]) {
+                S.s.set('tankLitres', n);
+                S.draw();
+                S.tapOn(n === 1 ? 'btn:tankLess' : 'btn:tankMore');
+                assert.strictEqual(S.s.get('tankLitres'), n);
+            }
+        } finally { S.stop(); }
+        const saved = screen({ settings: { tankLitres: 52 } });
+        try {
+            saved.page.goTab('look');
+            saved.draw();
+            saved.tapOn('btn:tankLess');
+            assert.strictEqual(saved.s.get('tankLitres'), 51);
+        } finally { saved.stop(); }
+    },
     'every setting of app.json has its place on a page, with and without room below it'() {
         [0, 49].forEach((extra) => {
             const S = screen({ extra }), eng = engine(S.s), have = {}, bottom = 512 + extra;
@@ -124,6 +152,7 @@ const tests = {
                 S.draw();
                 const list = S.d.pageTargets;
                 list.forEach((q, i) => {
+                    if (q.key === 'btn:tankLess' && S.target('btn:tankMore')) have.tankLitres = t[0];
                     if (/^set:/.test(q.key)) have[q.key.slice(4)] = t[0];
                     assert.ok(q.y >= 38 && q.y + q.h <= bottom && q.x >= 0 && q.x + q.w <= 1600, t[0] + ': ' + q.key + ' is on the screen');
                     list.slice(i + 1).forEach((r) => assert.ok(q.x + q.w <= r.x || r.x + r.w <= q.x || q.y + q.h <= r.y || r.y + r.h <= q.y, t[0] + ': ' + q.key + ' and ' + r.key + ' overlap (room ' + extra + ')'));

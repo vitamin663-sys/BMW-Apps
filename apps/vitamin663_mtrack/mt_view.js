@@ -343,7 +343,7 @@ function build(input) {
         return { u_ptr: n.at.concat(n.dir).map(r4), u_edge: n.edge.map(r4), u_foot: n.foot.map(r4), u_span: n.span.map(r4) };
     };
     const dialCommon = { u_bright: [bright], u_strip: [strip ? 1 : 0], u_lit: pal.lit, u_warn: pal.warn, u_red: pal.red, u_cold: pal.cold, u_silver: pal.silver, u_num: pal.value };
-    const tank = num(get('tankLitres')) && get('tankLitres') > 0 ? get('tankLitres') : 59;
+    const tank = num(get('tankLitres')) && get('tankLitres') > 0 ? get('tankLitres') : 50;
     const fuelV = num(t.fuelL) ? clamp(t.fuelL / tank, 0, 1) : -1;
     const lowFuel = (num(t.rangeKm) && t.rangeKm < Gc.fuel.reserveKm) || (fuelV >= 0 && fuelV < Gc.fuel.low);
     const rf = S.gaugeRect(-1);

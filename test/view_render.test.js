@@ -196,7 +196,7 @@ module.exports = {
         // the pointer on the bracket at the rpm's cross-section, the dial's needle at the tank's reading
         const y = v.uniforms.revL.u_ptr[0];
         assert.ok(Math.abs(Geo.bracketS(y) - 3900 / 6000) < 0.003, 'pointer at 3900 of 6000');
-        const fp = v.uniforms.fuel.u_ptr, nd = Geo.gaugeNeedle(38 / 59).at;
+        const fp = v.uniforms.fuel.u_ptr, nd = Geo.gaugeNeedle(38 / 50).at;
         assert.ok(Math.abs(fp[0] - nd[0]) < 0.01 && Math.abs(fp[1] - nd[1]) < 0.01);
         const n = [-fp[3], fp[2]], e = Geo.gaugePoint(0, -1);
         assert.ok((e[0] - fp[0]) * n[0] + (e[1] - fp[1]) * n[1] > 0, 'the fill side is the empty side');
@@ -873,7 +873,7 @@ module.exports = {
             last = n.upper.concat(n.lower);
         }
         // the shader gets it, and a missing value none
-        const u = build(Object.assign({}, T0, { fuelL: 59 * 0.375 })).uniforms.fuel, n = Geo.gaugeNeedle(0.375);
+        const u = build(Object.assign({}, T0, { fuelL: 50 * 0.375 })).uniforms.fuel, n = Geo.gaugeNeedle(0.375);
         [[u.u_ptr, n.at.concat(n.dir)], [u.u_edge, n.edge], [u.u_foot, n.foot], [u.u_span, n.span]].forEach((x) => x[0].forEach((v, j) => assert.ok(Math.abs(v - x[1][j]) < 1e-3)));
         assert.strictEqual(build(Object.assign({}, T0, { fuelL: null })).uniforms.fuel.u_ptr[0], -1000);
     },
