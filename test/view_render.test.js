@@ -23,6 +23,18 @@ const inside = (r) => r.x >= 0 && r.y >= 0 && r.x + r.w <= C.PANEL.w && r.y + r.
 const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
 module.exports = {
+    'BC fuel economy unit applies to trip and custom readouts'() {
+        const opts = { consumptionUnit: 'kmL', leftTop: 'consumption' };
+        const v = build(T0, opts).texts;
+        assert.strictEqual(v.r1Value.text, '16.9');
+        assert.strictEqual(v.r1Unit.text, 'km/L');
+        assert.strictEqual(v.belowLeftReading.text, '16.9km/L');
+        assert.strictEqual(build(T0, { ...opts, bcMode: 'off' }).texts.r1Unit.text, 'km/L');
+        for (const consumption of [0, -1, null, NaN]) {
+            assert.strictEqual(build({ ...T0, consumption }, opts).texts.r1Value.text, '--');
+        }
+        assert.strictEqual(build(T0).texts.r1Value.text, '5.9');
+    },
     'performance: decode, saturation, missing data and page change'() {
         const D = require(A + 'mt_decode');
         const show = (values) => build(Object.assign({}, T0, values), {}, { bc: { page: 'performance' } });
@@ -31,12 +43,16 @@ module.exports = {
         const m = show({ torque, boost });
         assert.strictEqual(m.texts.perf0.text, '167 PS');
         assert.strictEqual(m.texts.perf1.text, '300 Nm');
-        assert.strictEqual(m.texts.perf2.text, '1.25 bar');
+        assert.strictEqual(m.texts.perf2.text, '18.1 psi');
+        assert.strictEqual(m.uniforms.bg.u_setup[3], 0.5);
+        const peak = show({ boost: 0.5, peaks: [0, 0, 1.25] });
+        assert.strictEqual(peak.texts.perf2.text, '7.3 psi');
+        assert.strictEqual(peak.uniforms.bg.u_peaks[2], 9);
         assert.deepStrictEqual(show({ torque: 720, rpm: 6000, boost: 2.54 }).uniforms.bg.u_setup, [-2, 1, 1, 1]);
         const missing = show({ torque: D.torque({ actualValueTorqueCrankshaft: 4095 }), boost: D.boost({ displayBoostPressure: 255 }) });
         assert.deepStrictEqual(missing.uniforms.bg.u_setup, [-2, -1, -1, -1]);
         assert.strictEqual(show({ torque, rpm: null }).texts.perf0.text, '--');
-        assert.strictEqual(show({ boost: 0 }).texts.perf2.text, '0.00 bar');
+        assert.strictEqual(show({ boost: 0 }).texts.perf2.text, '0.0 psi');
         assert.strictEqual(build(T0).texts.perf0.text, '');
     },
     'centre: full glyph padding fit the layer'() {
@@ -117,7 +133,19 @@ module.exports = {
         const extra = { bc: { page: 'setup' } };
         const v = build(T0, {}, extra);
         assert.deepStrictEqual(v.uniforms.bg.u_mSetup, [0]);
-        assert.deepStrictEqual([0, 1, 2, 3].map((i) => v.texts['setup' + i].text), ['SPORT', 'DRIVE', '--', '--']);
+        assert.deepStrictEqual([0, 1, 2, 3].map((i) => v.texts['setup' + i].text), ['SPORT', 'DRIVE', 'SPORT', 'SPORT']);
+        const check = (data, expected, bars) => {
+            const view = build(Object.assign({}, T0, data), {}, extra);
+            assert.deepStrictEqual([view.texts.setup2.text, view.texts.setup3.text], expected);
+            assert.deepStrictEqual(view.uniforms.bg.u_setup.slice(2), bars);
+        };
+        check({ mode: 'sportplus', steering: 'COMFORT' }, ['COMFORT', 'SPORT'], [1, 2]);
+        check({ mode: 'ecopro', suspension: 'SPORT' }, ['COMFORT', 'SPORT'], [1, 2]);
+        check({ mode: 'comfort' }, ['COMFORT', 'COMFORT'], [1, 1]);
+        check({ mode: 'sportind', suspension: 'SPORT' }, ['INDIVIDUAL', 'SPORT'], [0, 2]);
+        check({ mode: 'comfort', modeRaw: '6' }, ['INDIVIDUAL', 'INDIVIDUAL'], [0, 0]);
+        check({ mode: 'ecopro', modeRaw: 'ECO_PRO_INDIVIDUAL' }, ['INDIVIDUAL', 'INDIVIDUAL'], [0, 0]);
+        check({ mode: 'adaptive', steering: 'SPORT' }, ['SPORT', '--'], [2, 0]);
         const mixed = build(Object.assign({}, T0, { steering: 'SPORT', suspension: 'COMFORT' }), {}, extra);
         assert.deepStrictEqual(mixed.uniforms.bg.u_setup, [2, 1, 2, 1]);
         assert.deepStrictEqual([mixed.texts.setup2.text, mixed.texts.setup3.text], ['SPORT', 'COMFORT']);

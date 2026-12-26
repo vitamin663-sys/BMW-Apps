@@ -96,7 +96,18 @@ const MODE_NAMES = {
     19: 'PHEV_HYBRID_COMFORT', 20: 'PHEV_ELECTRIC_STANDARD', 21: 'PHEV_ELECTRIC_INDIVIDUAL', 22: 'PHEV_BATTERYCONTROL',
     23: 'PHEV_SPORT_PLUS',
 };
-// Never derive these from the overall mode: Individual can mix the two settings.
+// Display only. Keep estimates out of telemetry and diagnostics.
+function chassisFallback(mode, raw) {
+    if (!mode) return '--';
+    const code = enumOf(raw);
+    const name = num(code) ? MODE_NAMES[code] : code;
+    if (mode === 'sportind' || /INDIVID/.test(name || '')) return 'INDIVIDUAL';
+    if (mode === 'sport' || mode === 'sportplus') return 'SPORT';
+    if (mode === 'comfort' || mode === 'comfortplus' || mode === 'ecopro') return 'COMFORT';
+    return '--';
+}
+
+// Decode only independent component values here.
 function chassisModes(v, enums) {
     const result = { steering: null, suspension: null };
     const seen = {};
@@ -407,7 +418,7 @@ function powerPS(nm, rpm) {
 
 module.exports = {
     torque, boost, powerPS,
-    rpm, speed, engineTemps, gearbox, gearSelection, program, programRaw, rawOf, driveMode, driveModeRaw, chassisModes, engineType, tank, ambient,
+    rpm, speed, engineTemps, gearbox, gearSelection, program, programRaw, rawOf, driveMode, driveModeRaw, chassisModes, chassisFallback, engineType, tank, ambient,
     CORNERS, tyreUnit, tyreBar, tyrePressures, tyreTemps, anyCorner,
     toL100, bcAverage, bcTravel, clock, stalk, STALK_BC, bcSelection, ccEntries, ccCount, dayNight, MODE_NAMES,
     doors, doorMask, ccNames, ccId, ccEmpty, ccRed,

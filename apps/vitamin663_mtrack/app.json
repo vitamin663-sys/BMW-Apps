@@ -2,7 +2,7 @@
   "id": "vitamin663_mtrack",
   "title": "M Track Custom",
   "description": "A digital cluster for iDrive 7 in the layout of BMW's M cluster: rev brackets, a large gear with km/h and optional mph, tyre pressures, fuel and oil dials, shift lights and a BC panel, per driving mode. Fork by vitamin663-sys. Original by markwwd.",
-  "version": "0.6.3",
+  "version": "0.6.4",
   "vendor": "vitamin663-sys (Fork)",
   "loggingId": "V6MT",
   "autostart": true,
@@ -460,6 +460,16 @@
           "engine",
           "Two readouts only"
         ]
+      ]
+    },
+    {
+      "key": "consumptionUnit",
+      "label": "Fuel economy unit",
+      "type": "choice",
+      "default": "l100km",
+      "options": [
+        ["l100km", "L/100 km"],
+        ["kmL", "km/L"]
       ]
     },
     {

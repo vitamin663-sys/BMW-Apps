@@ -1,5 +1,11 @@
 # Changelog
 
+## M Track Custom 0.6.4
+
+- Choose km/L or L/100 km under BC widgets > Fuel economy unit. Existing installations retain L/100 km by default.
+- Show boost in psi while keeping the same gauge scale and peak positions.
+- Prefer independent steering and suspension readings. Fill missing rows from drive mode, showing INDIVIDUAL for custom profiles and -- for adaptive or unknown modes.
+
 ## M Track Custom 0.6.3
 
 - Add Performance to the BC pages with red live gauges and yellow peak markers. Power in PS is calculated from crankshaft torque and engine speed. Torque and boost depend on optional vehicle signals.

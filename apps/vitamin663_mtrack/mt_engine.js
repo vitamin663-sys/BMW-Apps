@@ -922,6 +922,7 @@ class Engine extends EventEmitter {
     _snap(now) {
         const t = this.tele.snapshot(T.gapHoldMs), c = t.clock;
         t.peaks = this.peaks.slice();
+        t.modeRaw = this.modeRaw;
         if (c && num(c.at)) {
             const ms = ((c.h * 60 + c.m) * 60 + (c.s || 0)) * 1000 + Math.max(0, now - c.at);
             const min = Math.floor(ms / 60000) % 1440;

@@ -75,7 +75,9 @@ the cluster with a phone. Write down what Diagnostics says at each step.
 Only after all of this works parked, try a short drive in SPORT on an empty road, with a passenger watching
 the cluster. Never change settings while driving.
 
-## After installing 0.6.3
+## After installing 0.6.4
+
+Check km/L and L/100 km in BC widgets, confirm boost in psi and compare each chassis row with the vehicle settings.
 
 Check the Performance page against the vehicle readings. Verify that yellow peaks survive BC changes and automatic engine stops, then clear on the next drive-ready transition.
 

@@ -115,10 +115,11 @@ function setupScale(i, text) {
     const s = SETUP_TEXTS[i], w = F.width(F.lbl, text || '', s.cap, s.spacing);
     return w <= SETUP_ROOM[i] ? 1 : Math.max(0.6, Math.floor(SETUP_ROOM[i] / w * 100) / 100);
 }
+const PSI_PER_BAR = 14.5038;
 const PERFORMANCE = [
     { label: 'POWER', unit: ' PS', max: 400 },
     { label: 'TORQUE', unit: ' Nm', max: 600 },
-    { label: 'BOOST', unit: ' bar', max: 2.5 },
+    { label: 'BOOST', unit: ' psi', max: 2.5 }, // Keep gauge and peak positions in bar.
 ];
 const PERF_TEXTS = PERFORMANCE.map((row, i) => T('perf' + i, 'lbl', 20, P.setup.rows[i + 1], P.setup.x + 210, 'right', 135, 0, 12));
 const STRIP_TEXTS = [
@@ -210,7 +211,14 @@ function gearGlyphs(t) {
 /** Drive overview bars: how sporty the driving mode is (BMW shows its shift setting there). */
 const STACK = { ecopro: 1, comfort: 1, comfortplus: 1, adaptive: 1, sport: 2, sportind: 2, sportplus: 3 };
 
-function readout(id) { return READOUTS[id] || READOUTS.none; }
+const KM_PER_LITRE = Object.assign({}, READOUTS.consumption, {
+    unit: 'km/L',
+    value: t => num(t.consumption) && t.consumption > 0 ? Fm.dec1(100 / t.consumption) : Fm.DASH,
+});
+function readout(id, get) {
+    if (id === 'consumption' && get('consumptionUnit') === 'kmL') return KM_PER_LITRE;
+    return READOUTS[id] || READOUTS.none;
+}
 
 /** The scale in steps of about a quarter pixel (3 rpm of 6000): see pointer(). */
 const POINTER_STEPS = 2048;
@@ -407,7 +415,7 @@ function build(input) {
     const tp = t.tyreP || {}, tt = t.tyreT || {}, tg = t.tyreTarget || {};
     D.CORNERS.forEach((c) => {
         // Convert only for display. Targets and the low-pressure threshold stay in bar.
-        const pressure = pressureUnit === 'psi' && num(tp[c]) ? tp[c] * 14.5038 : tp[c];
+        const pressure = pressureUnit === 'psi' && num(tp[c]) ? tp[c] * PSI_PER_BAR : tp[c];
         const pv = Fm.bar(pressure), low = num(tp[c]) && num(tg[c]) && tp[c] < tg[c] - 0.3;
         TX['p' + c] = { text: tyres ? pv : '', color: low ? accent : valueCol(pv) };
         const tv = Fm.temp(tt[c]);
@@ -417,7 +425,7 @@ function build(input) {
         X_['p' + c] = X_['t' + c] = col + (lim ? (col < TY.divider[0] + (TY.divider[1] - TY.divider[0]) / 2 ? -TY.limShift : TY.limShift) : 0);
     });
     [get('leftTop') || 'oil', get('leftBottom') || 'coolant'].forEach((id, i) => {
-        const rd = readout(id), p = 'l' + (i + 1), v = rd.value(t);
+        const rd = readout(id, get), p = 'l' + (i + 1), v = rd.value(t);
         const slot = BELOW[i], caption = COMPACT_LABEL[id] || rd.label;
         const text = !tyres ? '' : v === Fm.DASH ? v : v + rd.unit;
         TX[slot + 'Caption'] = { text: tyres ? caption : '', color: label };
@@ -435,7 +443,7 @@ function build(input) {
     X_.odoValue = Math.round(BCP.odo.x + F.width(F.lbl, 'TOTAL', 13, 1.5) + 11);
     X_.odoUnit = Math.round(X_.odoValue + F.width(F.num, odo, 22, 0) + 7);
     const bcRows = (ids) => ids.forEach((id, i) => {
-        const rd = readout(id), p = 'r' + (i + 1), v = rd.value(t);
+        const rd = readout(id, get), p = 'r' + (i + 1), v = rd.value(t);
         TX[p + 'Label'] = { text: rd.short || '', color: label };
         TX[p + 'Value'] = { text: v, color: valueCol(v) };
         TX[p + 'Unit'] = { text: rd.unit, color: unit };
@@ -454,10 +462,12 @@ function build(input) {
     const mode = input.mode, level = STACK[mode] || 0;
     const gear = t.stage === 'D' ? (t.program || 'D') : t.stage;
     const trans = { D: 'DRIVE', S: 'SPORT', M: 'MANUAL', P: 'PARK', R: 'REVERSE', N: 'NEUTRAL' };
+    const fallback = D.chassisFallback(mode, t.modeRaw);
+    const chassisLevel = s => s === 'SPORT' ? 2 : s === 'COMFORT' ? 1 : 0;
     const rows = [mode === 'sportplus' ? 'SPORT PLUS' : mode === 'comfortplus' ? 'COMFORT PLUS' : M.LABEL[mode] || '--',
-        trans[gear] || '--', t.steering || '--', t.suspension || '--'];
+        trans[gear] || '--', t.steering || fallback, t.suspension || fallback];
     const levels = [level, gear === 'D' ? 1 : gear === 'S' ? 2 : gear === 'M' ? 3 : 0,
-        ['--', 'COMFORT', 'SPORT'].indexOf(rows[2]), ['--', 'COMFORT', 'SPORT'].indexOf(rows[3])];
+        chassisLevel(rows[2]), chassisLevel(rows[3])];
     if (ms) {
         const choices = [
             ['EFFICIENT', 'SPORT', 'SPORT PLUS'], ['COMFORT', 'SPORT', 'SPORT PLUS'],
@@ -484,7 +494,7 @@ function build(input) {
     }
     const readings = perf ? [D.powerPS(t.torque, t.rpm), t.torque, t.boost] : [];
     PERFORMANCE.forEach((row, i) => {
-        const v = readings[i], text = !num(v) ? Fm.DASH : (i === 2 ? v.toFixed(2) : String(Math.round(v))) + row.unit;
+        const v = readings[i], text = !num(v) ? Fm.DASH : (i === 2 ? (v * PSI_PER_BAR).toFixed(1) : String(Math.round(v))) + row.unit;
         TX['perf' + i] = { text: perf ? text : '', color: valueCol(text) };
         if (!perf) return;
         TX['setup' + (i + 1)] = { text: row.label, color: label, scale: 0.70 };

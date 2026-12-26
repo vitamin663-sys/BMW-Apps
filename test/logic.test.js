@@ -638,7 +638,11 @@ module.exports = {
             assert.strictEqual(runs(g21), 2, g21.targets.trial);
             // a second build in the same folder (after an install that failed) comes to the same, not to nothing added
             const twice = run({}, '', g21.adir);
-            assert.deepStrictEqual([twice.text, twice.targets, twice.targets.added, twice.out.added], [g21.text, g21.targets, g21.targets.added, g21.out.added]);
+            // Compare the trial outcome and run count, ignoring only elapsed wall time.
+            const buildResult = b => [b.text, Object.assign([], b.targets, {
+                trial: b.targets.trial.replace(/, [0-9]+ s$/, '')
+            }), b.targets.added, b.out.added];
+            assert.deepStrictEqual(buildResult(twice), buildResult(g21));
             // and one where the unit then takes nothing more puts the app.json back as it was
             fs.writeFileSync(gen + '.down.js', 'process.exit(1);\n');
             assert.strictEqual(run({ MTRACK_DRYRUN: gen + '.down.js' }, '', g21.adir).text, JSON.stringify(app, null, 2));

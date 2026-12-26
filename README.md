@@ -2,7 +2,7 @@
 
 <h1 align="center">M Track Custom</h1>
 
-**0.6.3 by vitamin663-sys (Fork)** of [M Track by markwwd](https://github.com/markwwd/BMW-Apps). Adds 1 L tank adjustments, bar/psi selection, a -40 degree TPMS offset and a Performance BC page. Stop the original app and disable its automatic start before installing. See [installation](docs/INSTALL.md).
+**0.6.4 by vitamin663-sys (Fork)** of [M Track by markwwd](https://github.com/markwwd/BMW-Apps). Adds 1 L tank adjustments, bar/psi selection, a -40 degree TPMS offset and a Performance BC page. Stop the original app and disable its automatic start before installing. See [installation](docs/INSTALL.md).
 
 <p align="center"><b>A digital instrument cluster for BMW iDrive 7 in the layout of the M cluster, by markwwd.</b><br>
 An MGU Store app for the KOMBI4 live-cockpit cluster (1920 × 720), built for a G21 320d.</p>
@@ -26,7 +26,7 @@ from photos of the real cluster ([docs/DESIGN.md](docs/DESIGN.md)) and redrawn b
 - **The speed in km/h**, with an optional smaller **mph** line. Set Second speed line to Off for the single-speed layout.
 - **Tyre pressures and temperatures** (bar, °C) at the upper left; a tyre well under the car's own target
   pressure turns amber. Or two readouts of your choice instead.
-- **Drive overview** shows drive mode, transmission, steering and suspension. Each chassis row requires an independent Comfort or Sport value in the FES signal. Unknown settings show `--`. Press BC to see the trip average. Disable the overview in BC widgets to start on trip average.
+- **Drive overview** shows drive mode, transmission, steering and suspension. Each chassis row uses its own FES reading when available. Missing rows show SPORT for Sport or Sport Plus, COMFORT for Comfort, Comfort Plus or Eco Pro, INDIVIDUAL for individual profiles, and `--` for adaptive or unknown modes. Press BC to see the trip average. Disable the overview in BC widgets to start on trip average.
 - **The odometer** over a hairline, then the **M Track BC panel** (a two-line title and two values), paged with the
   car's own BC button.
 - The **fuel gauge** (lower left) and **engine oil temperature gauge** (lower right) follow the G21's own dials: one
