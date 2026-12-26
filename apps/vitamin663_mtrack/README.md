@@ -1,4 +1,4 @@
-# M Track Custom (`vitamin663_mtrack`) 0.6.1
+# M Track Custom (`vitamin663_mtrack`) 0.6.2
 
 <img src="icon.png" width="72" align="left" alt="M Track icon">
 

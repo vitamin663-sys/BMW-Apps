@@ -75,9 +75,9 @@ the cluster with a phone. Write down what Diagnostics says at each step.
 Only after all of this works parked, try a short drive in SPORT on an empty road, with a passenger watching
 the cluster. Never change settings while driving.
 
-## After installing 0.6.1
+## After installing 0.6.2
 
-While parked, confirm the original app is stopped. Select 52 L only for a matching tank. Compare all four direct temperature readings with BMW and switch between bar and psi. Temperatures should stay unchanged. If values disagree, restore the BMW display.
+While parked, confirm the original app is stopped. Select 52 L only for a matching tank. Compare all four offset-corrected tyre temperatures with BMW and switch between bar and psi. Temperatures should stay unchanged. If values disagree, restore the BMW display.
 
 - **BMW's cold warning (0.6.0):** with 3 °C or less outside, start a drive with M Track on: BMW's own bar should show under the speed. Is it whole, with its upper line? How long does it stay, and does
   BMW's mileage stand in its place before M Track's row is back? *Diagnostics → BMW's cold warning stays* sets the time. If the bar is cut or missing, photograph it (a passenger, or parked), and parked

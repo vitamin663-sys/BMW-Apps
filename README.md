@@ -2,7 +2,7 @@
 
 <h1 align="center">M Track Custom</h1>
 
-**0.6.1 by vitamin663-sys (Fork)** of [M Track by markwwd](https://github.com/markwwd/BMW-Apps). Adds 52 L, bar/psi selection and direct TPMS temperature readings. Stop the original app and disable its automatic start before installing. See [installation](docs/INSTALL.md).
+**0.6.2 by vitamin663-sys (Fork)** of [M Track by markwwd](https://github.com/markwwd/BMW-Apps). Adds 52 L, bar/psi selection and TPMS temperatures corrected by a -40 degree offset. Stop the original app and disable its automatic start before installing. See [installation](docs/INSTALL.md).
 
 <p align="center"><b>A digital instrument cluster for BMW iDrive 7 in the layout of the M cluster, by markwwd.</b><br>
 An MGU Store app for the KOMBI4 live-cockpit cluster (1920 × 720), built for a G21 320d.</p>

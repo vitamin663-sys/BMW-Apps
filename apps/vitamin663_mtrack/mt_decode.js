@@ -173,12 +173,12 @@ function tyrePressures(v, prefix, unit) {
     CORNERS.forEach((c) => { const x = u ? tyreBar(raw(c), u) : null; out[c] = x ? x.bar : null; });
     return out;
 }
-/** TPMS statusTyreTemperature.actualValueTemperatureTyre..H: pass through the reported value independently of pressure units. */
+/** TPMS statusTyreTemperature.actualValueTemperatureTyre..H: subtract the 40 degree offset independently of pressure units. */
 function tyreTemps(v) {
     const out = {};
     CORNERS.forEach((c) => {
         const r = v && typeof v === 'object' ? v['actualValueTemperatureTyre' + c + 'H'] : null;
-        out[c] = num(r) && r >= -45 && r <= 160 ? r : null;
+        out[c] = num(r) && r >= 0 && r <= 200 ? r - 40 : null;
     });
     return out;
 }

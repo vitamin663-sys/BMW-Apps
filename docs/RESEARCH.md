@@ -52,7 +52,7 @@ No source code was copied from cluster_themes, adam_mtrack, adam_shiftlights or 
 | Fuel, range | `KombiIF` · `statusRangeTankStatus` · `fluidLevelFuelTank`, `range` | litres (255 none), km (4095 none) | kit live_data, bimmer-lab |
 | Odometer | `KombiIF` · `statusRangeTankStatus` · `mileageKilometre` | km (16777215 none) | Cockpit+ |
 | Tyre pressures | `vehicle.TPMS` · `statusTyrePressure` · `actualValuePressureTyre{FL,FR,RL,RR}H`; targets `statusTargetTyrePressure` · `targetPressureTyre..H` | ×0.1 in the unit the car displays: 0.5-6.5 bar, 7-65 psi, 65-600 kPa (disjoint ranges); 65532+ invalid. Not known to be notified: read with the getter every 10 s | Cockpit+, cluster_themes, adam_mtrack |
-| Tyre temperatures | `vehicle.TPMS` · `statusTyreTemperature` · `actualValueTemperatureTyre..H` | Direct reading, assumed Celsius. Verify against the vehicle display before use. | Fork behaviour |
+| Tyre temperatures | `vehicle.TPMS` · `statusTyreTemperature` · `actualValueTemperatureTyre..H` | Raw value minus 40 degrees Celsius, independent of pressure units. Verify against the vehicle display before use. | Fork behaviour |
 | Outside temp | `infrastructure.EnvironmentalInformation` · `ExteriorTemperature` · `temperatureExterior` | ×0.5 −40 °C, 255 invalid | Cockpit+ |
 | BC averages | `KombiIF` · `statusBordcomputerAverage` · `consumptionAverage1BC1`, `speedAverage1BC1` | ×0.1; unit enum 1 l/100 km, 2 mpg UK, 3 mpg US, 4 km/l, 7 invalid | Cockpit+ |
 | BC trip | `KombiIF` · `statusBordcomputerTravelData` · `wayPassed`, `rideDurationHours`, `rideDurationMinutes` | km; h, min | Cockpit+ |

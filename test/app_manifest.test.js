@@ -29,7 +29,7 @@ module.exports = {
     'identity: id, version, logging id, vendor'() {
         assert.strictEqual(app.id, 'vitamin663_mtrack');
         assert.strictEqual(app.title, 'M Track Custom');
-        assert.strictEqual(app.version, '0.6.1');
+        assert.strictEqual(app.version, '0.6.2');
         assert.strictEqual(app.loggingId, 'V6MT');
         assert.strictEqual(app.vendor, 'vitamin663-sys (Fork)');
         assert.strictEqual(app.autostart, true);

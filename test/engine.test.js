@@ -1314,7 +1314,7 @@ module.exports = {
         const p = rig();
         p.feed(P, 'statusTyrePressure', { actualValuePressureTyreFLH: 360 });           // 36 psi
         [r, p].forEach(car => {
-            car.feed(P, 'statusTyreTemperature', { actualValueTemperatureTyreFLH: 24 });
+            car.feed(P, 'statusTyreTemperature', { actualValueTemperatureTyreFLH: 64 });
             assert.strictEqual(car.eng.tele.get('tyreT').FL, 24);
         });
     },
@@ -1341,7 +1341,7 @@ module.exports = {
     },
     async 'what a provider said last is dropped once it has gone: dashes, not an old gear, tyre pressure or temperature'() {
         const r = await carRig({ leftBlock: 'tyres' }), e = r.eng;
-        r.set.val = { statusTyrePressure: tyres('actualValuePressureTyre', 24), statusTargetTyrePressure: tyres('targetPressureTyre', 24), statusTyreTemperature: tyres('actualValueTemperatureTyre', 25) };
+        r.set.val = { statusTyrePressure: tyres('actualValuePressureTyre', 24), statusTargetTyrePressure: tyres('targetPressureTyre', 24), statusTyreTemperature: tyres('actualValueTemperatureTyre', 65) };
         r.show(52, 'D');
         r.feed(V2, 'statusVehiclePartType', { statusEngineType: 1 });
         r.feed(CDS, 'statusEngineTemperature', { actualValueTemperatureEngineCoolant: 140, actualValueTemperatureEngineOil: 140 });
