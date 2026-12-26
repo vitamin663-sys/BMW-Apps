@@ -1,5 +1,12 @@
 # Changelog
 
+## M Track Custom 0.6.3
+
+- Add Performance to the BC pages with red live gauges and yellow peak markers. Power in PS is calculated from crankshaft torque and engine speed. Torque and boost depend on optional vehicle signals.
+- Keep peaks in memory across page changes. Reset on the next drive-ready transition where VehicleCondition is available. Restarting the app also clears peaks.
+- Update gear placement, show oil and coolant under the tyres, and add steering and suspension to Drive Overview with signal diagnostics.
+- Verify signal availability and scaling on the vehicle before relying on the readings.
+
 ## M Track 0.6.0 (2026-12-24)
 
 - **The low outside temperature warning is BMW's own bar**, seen through M Track like BMW's "Door open.". The bar 0.5.9 drew itself is gone. When it gets

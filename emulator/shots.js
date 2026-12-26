@@ -37,7 +37,7 @@ const reset = [{ action: 'fault', value: 'stock', on: false }, { action: 'fault'
     app({ do: 'set', key: 'doorView', value: 'window' }), { action: 'limit', value: 90 }, { action: 'lim', value: 1 }, { action: 'acc', value: 0 }];
 
 // Return to the drive overview even if the previous scenario advanced the BC page.
-const otherPages = ['trip', 'range', 'dist', 'temps'];
+const otherPages = ['trip', 'range', 'dist', 'temps', 'performance'];
 [false, true].forEach((value) => otherPages.forEach((id) => reset.push(app({ do: 'set', key: 'bcPage_' + id, value }))));
 
 /*
@@ -140,6 +140,7 @@ const SCENARIOS = [
     ['door-open-moving', [{ action: 'door', value: true }, { action: 'at', value: 26.3 }, wait(2200)], { showing: false, reason: 'door' }, null, 'A door open while moving: BMW\'s own display'],
     ['cold-engine', [{ action: 'cold', value: true }, { action: 'at', value: 26.3 }, wait(2500)], { showing: true, is: (d) => d.app.cold > 0 && d.with('u_side', 'u_zone', 'u_litLow').u_zone[2] < 0.7 }, '05-cold-engine.png', 'Cold engine (oil 32 °C): the brackets hatched amber past the cold limit; the shift point follows it'],
     ['bc-page-range', [{ action: 'bc' }, wait(1100), { action: 'bc' }, wait(1200)], { showing: true, is: (d) => d.app.bc.page === 'range' && d.has('RANGE') && !d.has('TRIP AVERAGE') }, '06-bc-page-range.png', 'BC button pressed twice (read-only from the stalk signal): the M Track BC panel moves to RANGE'],
+    ['bc-page-performance', [{ action: 'at', value: 26.3 }, { action: 'bc' }, wait(1100), { action: 'bc' }, wait(1100), { action: 'bc' }, wait(1100), { action: 'bc' }, wait(1100), { action: 'bc' }, wait(1300), { action: 'at', value: 20 }, wait(1500)], { showing: true, is: (d) => d.app.bc.page === 'performance' && d.with('u_peaks').u_peaks.slice(0, 3).every((p, i) => p > 20 * d.with('u_setup').u_setup[i + 1]) && d.has('POWER') && d.has('TORQUE') && d.has('BOOST') }, '42-performance.png', 'Performance gauges'],
     ['bc-page-temps', [{ action: 'bc' }, wait(1100), { action: 'bc' }, wait(1100), { action: 'bc' }, wait(1100), { action: 'bc' }, wait(1200)], { showing: true, is: (d) => d.app.bc.page === 'temps' && d.has('TEMPERATURES') }, '07-bc-page-temps.png', 'BC button pressed four times: TEMPERATURES'],
     ['comfort-plus', [app({ do: 'set', key: 'modeComfortPlus', value: 'mtrack' }), { action: 'mode', value: 5 }, { action: 'at', value: 26.3 }, wait(2500)], { showing: true, is: (d) => d.has('COMFORT PLUS') && d.has('COMFORT+') }, '35-comfort-plus.png', 'COMFORT+ with M Track chosen for it: its own name in the bottom row and the drive overview'],
     ['comfort-plus-default', [{ action: 'mode', value: 5 }, wait(1500)], { showing: false, reason: 'mode' }, null, 'COMFORT+ without a choice of its own: as COMFORT, BMW\'s cluster'],

@@ -2,7 +2,7 @@
   "id": "vitamin663_mtrack",
   "title": "M Track Custom",
   "description": "A digital cluster for iDrive 7 in the layout of BMW's M cluster: rev brackets, a large gear with km/h and optional mph, tyre pressures, fuel and oil dials, shift lights and a BC panel, per driving mode. Fork by vitamin663-sys. Original by markwwd.",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "vendor": "vitamin663-sys (Fork)",
   "loggingId": "V6MT",
   "autostart": true,
@@ -74,7 +74,16 @@
       "_optional": "an open door in the message bar"
     }
   },
-  "signalsToTry": {},
+  "signalsToTry": {
+    "de.bmw.infrastructure.VehicleCondition": {
+      "VehicleCondition": "s",
+      "_optional": "reset performance peaks at drive readiness"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "statusActualValueTorque2": "rs",
+      "statusSwitchDriveDynamicSport2": "rs"
+    }
+  },
   "screens": [
     {
       "name": "MAIN",
@@ -449,7 +458,7 @@
         ],
         [
           "engine",
-          "Two readouts (below)"
+          "Two readouts only"
         ]
       ]
     },
@@ -915,8 +924,14 @@
       "default": true
     },
     {
+      "key": "bcPage_performance",
+      "label": "BC page: performance",
+      "type": "bool",
+      "default": true
+    },
+    {
       "key": "leftTop",
-      "label": "Left block (engine), top",
+      "label": "Left block: left / top",
       "type": "choice",
       "default": "oil",
       "options": [
@@ -964,7 +979,7 @@
     },
     {
       "key": "leftBottom",
-      "label": "Left block (engine), bottom",
+      "label": "Left block: right / bottom",
       "type": "choice",
       "default": "coolant",
       "options": [

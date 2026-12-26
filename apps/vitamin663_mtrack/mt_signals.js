@@ -30,10 +30,11 @@ const CC_IFACE = 'de.bmw.infotainment.checkcontrol.CheckControlMaster', KI_IFACE
  * it (tools/build_app.py): a field the configs lack is not subscribed.
  */
 const SUBSCRIPTIONS = [
+    ['de.bmw.infrastructure.VehicleCondition', '1', ['VehicleCondition']],
     ['de.bmw.infotainment.vehicle.Vehicle2', '1', ['statusCarSpeed2', 'statusVehiclePartType']],
     ['de.bmw.infotainment.vehicle.CDS', '1', ['statusEngineSpeed2', 'statusEngineTemperature']],
     ['de.bmw.infrastructure.VehicleInformation', '1', ['statusGearboxDrive', 'DataPowerTrain2']],
-    ['de.bmw.infotainment.drivingexcitement.FES', '1', ['statusFESVehicleDynamicSwitchHMI']],
+    ['de.bmw.infotainment.drivingexcitement.FES', '1', ['statusFESVehicleDynamicSwitchHMI', 'statusActualValueTorque2', 'statusSwitchDriveDynamicSport2']],
     [CC_IFACE, '1', ['basicList']],
     [KI_IFACE, '1', ['newCCMessage', 'ccList']],
     ['de.bmw.infotainment.KombiIF', '1', ['statusRangeTankStatus', 'statusBordcomputerAverage', 'statusBordcomputerTravelData', 'statusShowTimeDate', 'statusKombiSelection']],
@@ -49,6 +50,8 @@ const SUBSCRIPTIONS = [
  * TIMING.tyrePollMs (the car is not known to notify them: BMW's own screens read them).
  */
 const POLL = {
+    torque: ['de.bmw.infotainment.drivingexcitement.FES', 'statusActualValueTorque2'],
+    boost: ['de.bmw.infotainment.drivingexcitement.FES', 'statusSwitchDriveDynamicSport2'],
     speed: ['de.bmw.infotainment.vehicle.Vehicle2', 'statusCarSpeed2'],
     rpm: ['de.bmw.infotainment.vehicle.CDS', 'statusEngineSpeed2'],
     tyreP: ['de.bmw.infotainment.vehicle.TPMS', 'statusTyrePressure'],
@@ -63,6 +66,7 @@ class Signals {
         this.guard = o.guard || ((n, fn) => fn);
         this.onSignal = o.onSignal;
         this.now = o.now || mono;
+        this.allowed = {};
         this.subs = {};
         this.st = {};
         this.at = {};              // iface -> when it was subscribed
@@ -82,6 +86,7 @@ class Signals {
             const s = list[i], iface = s[0];
             const handlers = {};
             const fields = this._inConfig(iface, s[2]);
+            this.allowed[iface] = fields;
             if (!fields.length) { this.st[iface] = 'not in this build'; continue; }
             fields.forEach((field) => {
                 handlers[field] = this.guard('signal ' + field, (v) => { this._heard(iface, field); this.onSignal(iface, field, v); });
@@ -122,6 +127,7 @@ class Signals {
     /** Ask the car for speed or rpm through the getter; at most one request at a time, backing off on failure. */
     poll(key, now) {
         const p = POLL[key];
+        if (p && this.allowed[p[0]] && this.allowed[p[0]].indexOf(p[1]) < 0) return;
         const sub = p && this.subs[p[0]];
         if (!sub || !sub.proxy || typeof sub.proxy.getValue !== 'function') return;
         // (one the car never answers must not end the reading: given up after readMs, and an answer after that is too old)

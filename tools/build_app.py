@@ -345,7 +345,7 @@ def members_of(t):
     return [('fields', n, a) for n, a in t['fields'].items()] + [('events', n, None) for n in t['events']]
 
 
-def settle(spec, db, catalog):
+def settle(spec, db, catalog, diagnostics=()):
     """-> (the spec to build, the speed-limit targets in it, [{what, why}] left out, how the trial went, the
     "signalsToTry" candidates added).
 
@@ -359,6 +359,10 @@ def settle(spec, db, catalog):
     targets, refused = pick(db, have), pick(db, have, as_032=True)
     targets += pick_about(db, have, targets)            # after the sign's: they matter more if the time runs out
     steps = steps_of(cands, targets)
+    # Interfaces already in the base can still provide other diagnostic fields.
+    optional = extra or {}
+    remaining = (f for f in diagnostics if f['name'] not in optional.get(f['iface'], {}))
+    steps += diagnostic_steps(remaining, base, {t["iface"] for t in targets} | (set(optional) - set(base['signals'])))
     untried = lambda why='not tried': [{'what': s[0], 'why': why} for s in steps]
     try:
         trial = Trial(catalog, db)
@@ -468,11 +472,84 @@ def write_whole(path, text):
     os.replace(tmp, path)
 
 
-def write_targets(path, targets, rejected, how, added):
+def diagnostic_fields(db):
+    """Rank candidate status fields, including fields whose struct contains a relevant member."""
+    groups = {'chassis': r'servotronic|steering.*(mode|setting|characteristic)|(?:mode|setting).*steering|suspension|damper|damping|fahrwerk|lenkung|drivingexperience',
+              'fuel': r'fuel.*(?:tank|level|volume|capacity)|tank.*(?:fuel|capacity|volume|size|level)|tankinhalt'}
+    types = db.get('datatypes') or {}
+    result = []
+    for group, pattern in groups.items():
+        matches = re.compile(pattern, re.I).search
+        found, memo = [], {}
+        for iface, unit in (db.get('interfaces') or {}).items():
+            if not isinstance(unit, dict) or NEVER.search(iface):
+                continue
+            ids = sorted((db.get('instanceIDs') or {}).get(iface) or {})
+            for name, field in members(unit.get('fields')).items():
+                if not isinstance(field, dict) or NEVER.search(name) or name in ('statusFESVehicleDynamicSwitchHMI', 'statusRangeTankStatus'):
+                    continue
+                if not matches(name) and not inside(field, types, memo, matches):
+                    continue
+                access = ('r' if usable(field.get('getter')) else '') + ('s' if field.get('notifier') else '')
+                if not ids or re.match('set|command|request|control|write', name, re.I):
+                    access = ''
+                rank = (not access, not bool(re.search('capacity|tankSize|tankVolume|mode|characteristic', name, re.I)), not matches(name), iface, name)
+                found.append((rank, dict(group=group, iface=iface, name=name, access=access,
+                                         instance='1' if '1' in ids else (ids[0] if ids else '1'))))
+        result.extend(item for _, item in sorted(found, key=lambda pair: pair[0])[:32])
+    return result
+
+
+def diagnostic_steps(fields, base, reserved):
+    # Lowest priority. Use the same generator trial and time budget as other optional signals.
+    out, counts, seen = [], {}, set()
+    for f in fields:
+        iface, name, access, group = f['iface'], f['name'], f['access'], f['group']
+        if not access or iface in reserved or (iface, name) in seen or counts.get(group, 0) >= 4:
+            continue
+        if name in base['signals'].get(iface, {}):
+            continue
+        seen.add((iface, name))
+        counts[group] = counts.get(group, 0) + 1
+
+        def add(spec, i=iface, n=name, flags=access, instance=f['instance']):
+            entry = spec['signals'].setdefault(i, {'_instances': instance, '_optional': 'Read-only chassis and fuel diagnostics'})
+            entry[n] = flags
+
+        label = iface + '.' + name
+        out.append((label, add, 'try', label))
+    return out
+
+
+def fes_enums(db):
+    """Resolve numeric FES member values using only this head unit's own definitions."""
+    iface = db.get('interfaces', {}).get('de.bmw.infotainment.drivingexcitement.FES', {})
+    field = iface.get('fields', {}).get('statusFESVehicleDynamicSwitchHMI', {})
+    types = db.get('datatypes', {})
+    result = {}
+
+    def visit(ref, path, depth):
+        if not ref or depth > 8:
+            return
+        d = types.get(ref, {})
+        if d.get('type') == 'enum' and any(x in path.lower() for x in ('steering', 'servotronic', 'suspension', 'damper', 'damping')):
+            result[path] = d.get('items', {})
+        for member in d.get('members') or []:
+            visit(member.get('dataRef'), (path + '.' if path else '') + member['name'], depth + 1)
+        for key in ('extends', 'dataRef'):
+            visit(d.get(key), path, depth + 1)
+
+    visit(field.get('dataRef'), '', 0)
+    return result
+
+
+def write_targets(path, targets, rejected, how, added, fes=None, diagnostics=None):
     write_whole(path, ("'use strict';\n// written by tools/build_app.py on this head unit: the car's speed-limit and limiter signals this build reads\n"
                 '// (read-only), what was left out because BMW\'s interface generator did not take it, and how the trial went\n'
                 'module.exports = ' + json.dumps(targets, indent=1) + ';\n'
                 'module.exports.rejected = ' + json.dumps(rejected, indent=1) + ';\n'
+                'module.exports.diagnostics = ' + json.dumps(diagnostics or []) + ';\n'
+                'module.exports.fes = ' + json.dumps(fes or {}) + ';\n'
                 'module.exports.trial = ' + json.dumps(how) + ';\n'
                 'module.exports.added = ' + json.dumps(added) + ';\n'))
 
@@ -501,13 +578,24 @@ def prepare(adir, catalog=None):
         found = f.read()
     original = untouched(adir, found)
     spec = json.loads(original)
+    db, diagnostics = {}, []
     try:
         with open(catalog, encoding='utf-8') as f:
             db = json.load(f)
-        final, targets, rejected, how, added = settle(spec, db, catalog)
+        try:
+            diagnostics = diagnostic_fields(db)
+        except (AttributeError, KeyError, TypeError, ValueError):
+            diagnostics = []
+        final, targets, rejected, how, added = settle(spec, db, catalog, diagnostics)
     except Exception as e:   # the app builds with what earlier versions installed with
         final, targets, rejected, how, added = candidates(spec)[0], [], [], 'not settled: %s' % e, []
-    write_targets(module, targets, rejected, how, added)
+    try:
+        fes = fes_enums(db)
+    except (NameError, AttributeError, KeyError, TypeError):
+        fes = {}
+    for item in diagnostics:
+        item['enabled'] = item['iface'] + '.' + item['name'] in added
+    write_targets(module, targets, rejected, how, added, fes, diagnostics)
     text = json.dumps(final, indent=2, ensure_ascii=False) + '\n' if final.get('signals') != spec.get('signals') else original
     if text != original:
         write_whole(os.path.join(adir, ORIGINAL), json.dumps({'original': original, 'written': text}))

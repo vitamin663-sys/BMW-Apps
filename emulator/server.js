@@ -131,6 +131,11 @@ function raw() {
 let lastFast = {};
 function sendFast() {
     const d = raw();
+    if (!Car.lost.mode) {
+        const load = Math.min(1, Math.max(0, (d.rpm - 750) / 3500));
+        feed(IF.FES, 'statusActualValueTorque2', { actualValueTorqueCrankshaft: 2047 + Math.round(load * 640) });
+        feed(IF.FES, 'statusSwitchDriveDynamicSport2', { displayBoostPressure: Math.round(load * 158) });
+    }
     const r = Math.round(d.rpm / 0.25), v = Math.round(d.speed / 0.015625);
     if (!Car.lost.rpm && r !== lastFast.rpm) { lastFast.rpm = r; feed(IF.CDS, 'statusEngineSpeed2', { actualValueRPMEngineCrankshaft: r }); }
     if (!Car.lost.speed && v !== lastFast.speed) { lastFast.speed = v; feed(IF.V2, 'statusCarSpeed2', { speedVehicleCentreOfGravity: v }); }
@@ -169,7 +174,9 @@ function sendSlow() {
     // DataPowerTrain2: the engaged gear, as the G21's gearbox reports it: N at a standstill in D. By name, as the
     // binding may give it (N, R, P, _1.._9: D1..D9); the decoder's numbers are covered by test/logic.test.js
     if (!Car.lost.gear) feed(IF.VI, 'DataPowerTrain2', { statusGearSelectionDrive: d.stage === 'R' ? 'R' : d.stage === 'P' ? 'P' : d.stage === 'D' && d.gear > 0 ? '_' + Math.min(9, d.gear) : 'N' });
-    if (!Car.lost.mode) feed(IF.FES, 'statusFESVehicleDynamicSwitchHMI', { actualValueModeDrivingExperience: Car.mode });
+    if (!Car.lost.mode) feed(IF.FES, 'statusFESVehicleDynamicSwitchHMI', { actualValueModeDrivingExperience: Car.mode,
+        // Independent example settings for the simulated car only.
+        actualValueSteeringMode: 'SPORT', actualValueSuspensionMode: 'COMFORT' });
     feed(IF.V2, 'statusVehiclePartType', { typeEngine: Car.engineType });
     if (!Car.lost.kombi) {
         feed(IF.KIF, 'statusRangeTankStatus', { fluidLevelFuelTank: Math.round(d.fuelL), range: Math.round(d.rangeKm), mileageKilometre: 23810 });

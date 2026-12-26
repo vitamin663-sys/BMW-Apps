@@ -106,12 +106,11 @@ const SHIFT = {
     glow: { reach: 16, on: 0.42 },     // the lit ones' halo: how far it reaches, px, and how strong it is at their edge
 };
 
-/** The centre column: the gear with the setup bars beside it, the rule, the speed, a second speed in mph. */
+/** The centre column: the gear and selector, the rule, the speed, a second speed in mph. */
 const CENTRE = {
     rect: { x: 736, y: 288, w: 448, h: 256 },
     gear: { cap: 96, baseline: 405, x: 960 },
-    stage: { cap: 30 },
-    stack: { minX: 1044, gap: 18, w: 45, bar: 9, barGap: 6 },
+    stage: { cap: 60 },
     rule: { y: 429, half: 216, cap: 46 },
     speed: { cap: 57, baseline: 525, x: 960 },
     unit: { cap: 19, baseline: 486, x: 1089 },

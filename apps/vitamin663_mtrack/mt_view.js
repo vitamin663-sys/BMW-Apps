@@ -72,6 +72,12 @@ D.CORNERS.forEach((c, i) => {
     TYRE_TEXTS.push(T('p' + c, 'lbl', TY.cap, TY.rows[row], col, 'center', 110, 0, 5));
     TYRE_TEXTS.push(T('t' + c, 'lbl', TY.cap, TY.rows[row + 1], col, 'center', 110, 0, 5));
 });
+const BELOW = ['belowLeft', 'belowRight'];
+const COMPACT_LABEL = { consumption: 'AVG FUEL', avgSpeed: 'AVG SPD', tripKm: 'DIST', tripTime: 'TIME' };
+BELOW.forEach((key, i) => {
+    TYRE_TEXTS.push(T(key + 'Caption', 'lbl', 13, 487, TY.cols[i], 'center', 104, 1.3, 8));
+    TYRE_TEXTS.push(T(key + 'Reading', 'lbl', 21, 514, TY.cols[i], 'center', 104, 0, 18));
+});
 const ENGINE_TEXTS = [];
 EN.rows.forEach((row, i) => {
     const id = 'l' + (i + 1);
@@ -109,6 +115,12 @@ function setupScale(i, text) {
     const s = SETUP_TEXTS[i], w = F.width(F.lbl, text || '', s.cap, s.spacing);
     return w <= SETUP_ROOM[i] ? 1 : Math.max(0.6, Math.floor(SETUP_ROOM[i] / w * 100) / 100);
 }
+const PERFORMANCE = [
+    { label: 'POWER', unit: ' PS', max: 400 },
+    { label: 'TORQUE', unit: ' Nm', max: 600 },
+    { label: 'BOOST', unit: ' bar', max: 2.5 },
+];
+const PERF_TEXTS = PERFORMANCE.map((row, i) => T('perf' + i, 'lbl', 20, P.setup.rows[i + 1], P.setup.x + 210, 'right', 135, 0, 12));
 const STRIP_TEXTS = [
     T('mode', 'lbl', CE.mode.cap, CE.mode.baseline, 960, 'center', 420, 1, 20),
     T('range', 'lbl', ST.cap, ST.baseline, ST.rangeX, 'left', 110, 0, 5),
@@ -134,7 +146,7 @@ const TEXTS = [
     T('off', 'lbl', P.off.cap, P.off.baseline, P.off.x, 'right', 80, 1.5, 4),
     T('tyreBar', 'lbl', 21, TY.header.bar, TY.header.x, 'left', 70, 0.5, 4),
     T('tyreDeg', 'lbl', 20, TY.header.deg, TY.header.x, 'left', 50, 0, 3),
-].concat(TYRE_TEXTS, ENGINE_TEXTS, BC_TEXTS, SETUP_TEXTS, STRIP_TEXTS);
+].concat(TYRE_TEXTS, ENGINE_TEXTS, BC_TEXTS, SETUP_TEXTS, PERF_TEXTS, STRIP_TEXTS);
 // `rect` and `size` in design coordinates, `place` and `psize` on the panel: every text but the bottom row's grows
 // with the layout (C.ZOOM), the bottom row keeps BMW's strip
 const GROUP = {};
@@ -144,7 +156,7 @@ GROUP.limit = null; GROUP.limSet = null;           // and so are M Track's own s
 GROUP.doorSpeed = null; GROUP.doorUnit = null;     // the small speed above BMW's door picture
 TYRE_TEXTS.concat(ENGINE_TEXTS).forEach((t) => { GROUP[t.name] = 'left'; });
 GROUP.tyreBar = 'left'; GROUP.tyreDeg = 'left';
-BC_TEXTS.concat(SETUP_TEXTS).forEach((t) => { GROUP[t.name] = 'right'; });
+BC_TEXTS.concat(SETUP_TEXTS, PERF_TEXTS).forEach((t) => { GROUP[t.name] = 'right'; });
 TEXTS.forEach((t) => {
     t.rect = textRect(F[t.face], t.cap, t.baseline, t.x, t.align, t.w);
     t.zoom = Object.prototype.hasOwnProperty.call(GROUP, t.name) ? GROUP[t.name] : 'centre';
@@ -195,7 +207,7 @@ function gearGlyphs(t) {
     return { big: '-', small: '' };
 }
 
-/** The setup bars beside the gear: how sporty the driving mode is (BMW shows its shift setting there). */
+/** Drive overview bars: how sporty the driving mode is (BMW shows its shift setting there). */
 const STACK = { ecopro: 1, comfort: 1, comfortplus: 1, adaptive: 1, sport: 2, sportind: 2, sportplus: 3 };
 
 function readout(id) { return READOUTS[id] || READOUTS.none; }
@@ -302,13 +314,13 @@ function build(input) {
         const rr = S.bracketRect(i ? 1 : -1);
         U[n] = Object.assign({ u_rect: [rr.x, rr.y, rr.w, rr.h], u_side: [i ? 1 : -1] }, revCommon);
     });
-    // the gear, the setup bars, the rule and the speed
+    // the gear, the rule and the speed
     const gg = gearGlyphs(t);
     const big = cells(gg.big, CE.gear.cap, CE.gear.baseline, CE.gear.x, 'center');
     let cellList = big.cells.slice(0, 2);
     while (cellList.length < 2) cellList.push(null);
     if (gg.small && big.cells.length && !(ms && ms.track && num(t.gear) && t.gear > 0)) {
-        const sm = cells(gg.small, CE.stage.cap, CE.gear.baseline - CE.gear.cap + CE.stage.cap, big.x0 - 14, 'right');
+        const sm = cells(gg.small, CE.stage.cap, CE.gear.baseline, big.x0, 'right');
         cellList.push(sm.cells[0] || null);
     } else cellList.push(null);
     const spd = Fm.speed(t.speed, get('speedCal'));
@@ -319,13 +331,11 @@ function build(input) {
     cellList.forEach((c) => { (c ? c.dst : [0, 0, 0, 0]).forEach((v) => dst.push(Math.round(v * 100) / 100)); (c ? c.src : [0, 0, 0, 0]).forEach((v) => src.push(Math.round(v * 1e5) / 1e5)); });
     const aaOf = (k, sdf) => clamp(0.5 / (sdf * 2 * k) * 1.3, 0.004, 0.25);
     const gearRed = lightsOn && get('gearFlash') !== false;
-    const stackX = Math.round(Math.max(CE.stack.minX, big.x0 + big.w + CE.stack.gap));
     U.centre = {
         u_rect: [CE.rect.x, CE.rect.y, CE.rect.w, CE.rect.h], u_bright: [bright],
         u_dst: dst, u_src: src, u_gearCol: gearRed ? pal.red : pal.value, u_stageCol: pal.silver, u_speedCol: pal.value,
         u_aa: [aaOf(big.k, big.sdf), aaOf(CE.stage.cap / F.num.capHeight, F.num.sdf), aaOf(sp.k, sp.sdf)],
         u_rule: [CE.rule.y, CE.rule.half, CE.rule.cap, 1], u_ruleCol: pal.silver,
-        u_stack: [stackX, CE.gear.baseline, ms ? clamp(ms.drivelogic || 0, 0, 3) : (STACK[input.mode] || 0), 1],
     };
     // shift lights: dark until they light
     const mono = get('shiftStyle') === 'mono';
@@ -408,6 +418,10 @@ function build(input) {
     });
     [get('leftTop') || 'oil', get('leftBottom') || 'coolant'].forEach((id, i) => {
         const rd = readout(id), p = 'l' + (i + 1), v = rd.value(t);
+        const slot = BELOW[i], caption = COMPACT_LABEL[id] || rd.label;
+        const text = !tyres ? '' : v === Fm.DASH ? v : v + rd.unit;
+        TX[slot + 'Caption'] = { text: tyres ? caption : '', color: label };
+        TX[slot + 'Reading'] = { text, color: valueCol(v), scale: text ? Math.min(1, 98 / F.width(F.lbl, text, 21, 0)) : 1 };
         TX[p + 'Label'] = { text: engine ? rd.label : '', color: label };
         TX[p + 'Value'] = { text: engine ? v : '', color: valueCol(v) };
         TX[p + 'Unit'] = { text: engine ? rd.unit : '', color: unit };
@@ -437,15 +451,13 @@ function build(input) {
         TX.title2 = { text: '', color: label };
         bcRows([get('rightTop') || 'consumption', get('rightBottom') || 'avgSpeed']);
     }
-    // A 320d reports drive mode and transmission, but no individual M chassis settings.
-    // Use real temperatures and tank data for the remaining rows. Missing signals stay blanked.
     const mode = input.mode, level = STACK[mode] || 0;
     const gear = t.stage === 'D' ? (t.program || 'D') : t.stage;
     const trans = { D: 'DRIVE', S: 'SPORT', M: 'MANUAL', P: 'PARK', R: 'REVERSE', N: 'NEUTRAL' };
     const rows = [mode === 'sportplus' ? 'SPORT PLUS' : mode === 'comfortplus' ? 'COMFORT PLUS' : M.LABEL[mode] || '--',
-        trans[gear] || '--', num(t.oil) ? Fm.temp(t.oil) + ' °C' : '--', num(t.fuelL) ? Fm.int(t.fuelL) + ' L' : '--'];
+        trans[gear] || '--', t.steering || '--', t.suspension || '--'];
     const levels = [level, gear === 'D' ? 1 : gear === 'S' ? 2 : gear === 'M' ? 3 : 0,
-        oilV < 0 ? 0 : 1 + Math.round(2 * oilV), fuelV < 0 ? 0 : 1 + Math.round(fuelV)];
+        ['--', 'COMFORT', 'SPORT'].indexOf(rows[2]), ['--', 'COMFORT', 'SPORT'].indexOf(rows[3])];
     if (ms) {
         const choices = [
             ['EFFICIENT', 'SPORT', 'SPORT PLUS'], ['COMFORT', 'SPORT', 'SPORT PLUS'],
@@ -457,13 +469,30 @@ function build(input) {
         });
     }
     U.bg.u_mSetup = [ms ? 1 : 0];
+    U.bg.u_peaks = [-1, -1, -1, 0];
     U.bg.u_setup = overview ? levels : [-1, 0, 0, 0];
     U.bg.u_wheels = D.CORNERS.map((c) => !num(tp[c]) || !num(tg[c]) ? 0 : tp[c] < tg[c] - 0.3 ? -1 : 1);
     SETUP_TEXTS.forEach((s, i) => {
         // a long name (SPORT INDIVIDUAL in the top line) is drawn a little smaller, on the same baseline
-        TX[s.name] = { text: overview ? rows[i] : '', color: !ms && i === 3 && lowFuel ? accent : valueCol(rows[i]), scale: overview ? setupScale(i, rows[i]) : 1 };
+        TX[s.name] = { text: overview ? rows[i] : '', color: valueCol(rows[i]), scale: overview ? setupScale(i, rows[i]) : 1 };
     });
-    if (overview) BC_TEXTS.forEach((s) => { TX[s.name].text = ''; });
+    const perf = bcMode === 'mtrack' && input.bc && input.bc.page === 'performance';
+    if (perf) {
+        // u_setup.x = -2 selects three independent bar gauges on the existing right wing.
+        U.bg.u_setup = [-2];
+        TX.setup0 = { text: 'PERFORMANCE', color: value, scale: 0.86 };
+    }
+    const readings = perf ? [D.powerPS(t.torque, t.rpm), t.torque, t.boost] : [];
+    PERFORMANCE.forEach((row, i) => {
+        const v = readings[i], text = !num(v) ? Fm.DASH : (i === 2 ? v.toFixed(2) : String(Math.round(v))) + row.unit;
+        TX['perf' + i] = { text: perf ? text : '', color: valueCol(text) };
+        if (!perf) return;
+        TX['setup' + (i + 1)] = { text: row.label, color: label, scale: 0.70 };
+        const peak = t.peaks && t.peaks[i];
+        if (num(peak) && peak > 0) U.bg.u_peaks[i] = clamp(Math.ceil(peak / row.max * 20) - 1, 0, 19);
+        U.bg.u_setup.push(num(v) ? Math.round(clamp(v / row.max, 0, 1) * 200) / 200 : -1);
+    });
+    if (overview || perf) BC_TEXTS.forEach((s) => { TX[s.name].text = ''; });
     // the bottom row
     const stripCol = rgba(pal.value, bright * 0.92);
     const rangeV = num(t.rangeKm) ? Fm.int(t.rangeKm) : Fm.DASH, tempV = Fm.outside(t.outside);

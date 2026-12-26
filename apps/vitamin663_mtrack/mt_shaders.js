@@ -57,6 +57,7 @@ uniform float u_strip;
 ${centre ? '' : 'uniform vec4 u_lines[3];\n'}${left ? 'uniform vec4 u_ring;\nuniform vec4 u_wheels;\nuniform vec2 u_sign;\n' : ''}${right ? `uniform vec4 u_holdWin;
 uniform vec4 u_parkWin;
 uniform vec4 u_setup;
+uniform vec4 u_peaks;
 uniform float u_mSetup;
 ` : ''}uniform sampler2D u_panel;
 float edge(float d) { return 1.0 - smoothstep(-0.55, 0.55, d); }
@@ -116,14 +117,34 @@ ${centre ? '' : `    vec2 zc = vec2(${f((left ? ZL : ZR).cx)}, ${f((left ? ZL : 
         float y = mod(q.y, ${f(SU.rowH)}) - ${f(SU.barY)};
         if (abs(p.x - ${f(SU.iconX)}) < 19.0 && p.y > ${f(SU.top + 17)}) uv = p - vec2(${f(SU.iconX - 85)}, ${f(SU.top - 21)});
         if (u_mSetup > 0.5 && row > 0.5 && uv.x > 0.0) uv.x += 60.0;
+        // Reuse the steering wheel and damper from the M icon column.
+        if (u_mSetup < 0.5 && row > 1.5 && uv.x > 0.0) {
+            uv += vec2(60.0, row > 2.5 ? -120.0 : 0.0);
+            if (abs(uv.y - (row > 2.5 ? 116.0 : 176.0)) > 18.0) uv = vec2(0.0);
+        }
         float level = row < 0.5 ? u_setup.x : row < 1.5 ? u_setup.y : row < 2.5 ? u_setup.z : u_setup.w;
         float bx = q.x + y + 4.0;
         float idx = floor(bx / ${f(SU.pitch)});
-        if (idx >= 0.0 && idx < (row > (u_mSetup > 0.5 ? 1.5 : 2.5) ? 2.0 : 3.0)) {
+        if (idx >= 0.0 && idx < (row > 1.5 ? 2.0 : 3.0)) {
             vec3 c = level < 0.5 ? u_line * 0.25 : u_line * 0.88;
-            if (abs(idx + 1.0 - level) < 0.5) c = (u_mSetup > 0.5 || row < 1.5) ? vec3(1.0, 0.24, 0.25) : vec3(1.0);
+            if (abs(idx + 1.0 - level) < 0.5) c = vec3(1.0, 0.24, 0.25);
             // the bar's own x from idx (not mod(): at a cell's edge the two can disagree by a whole pitch and light a stray pixel)
             col = mix(col, c, box(vec2(bx - idx * ${f(SU.pitch)} - ${f(SU.bar / 2)}, y), vec2(${f(SU.bar / 2)}, ${f(SU.barH)})));
+        }
+    } else if (u_setup.x < -1.5) {
+        vec2 meter = p - vec2(1474.0, 345.0);
+        float row = floor((meter.y + 30.0) / 60.0);
+        float y = meter.y - row * 60.0;
+        float x = meter.x + 0.55 * y;
+        float fill = row < 0.5 ? u_setup.y : row < 1.5 ? u_setup.z : u_setup.w;
+        if (row >= 0.0 && row < 3.0 && x >= 0.0 && x < 210.0) {
+            float mask = box(vec2(mod(x, 10.5) - 5.25, y), vec2(4.45, 5.0));
+            vec3 lit = mix(vec3(0.78,0.045,0.09), vec3(1.0,0.11,0.15), smoothstep(0.0,168.0,x));
+            if (x > 168.0) lit = vec3(1.0,0.30,0.24);
+            float peak = row < 0.5 ? u_peaks.x : row < 1.5 ? u_peaks.y : u_peaks.z;
+            vec3 bar = mix(u_line * 0.28, lit, step(x, fill * 210.0));
+            if (abs(floor(x / 10.5) - peak) < 0.5) bar = vec3(1.0,0.83,0.06);
+            col = mix(col, bar, mask);
         }
     } else if (u_setup.x < 0.0 && p.x > 1380.0) {
         for (int i = 1; i < 3; i++) {
@@ -343,12 +364,10 @@ void main() {
 }
 
 /**
- * The gear (2 glyph cells), the shifter's letter (1) and the speed (3) from the distance-field atlas; the setup
- * bars right of the gear (u_stack: x, bottom y, lit bars, shown); the rule with brighter end caps (u_rule: y,
- * half length, cap length, alpha). Rule and bars share u_ruleCol (22 uniform vectors in all).
+ * The gear (2 glyph cells), the shifter's letter (1) and the speed (3) from the distance-field atlas; the rule with brighter end caps (u_rule: y,
+ * half length, cap length, alpha).
  */
 function centre() {
-    const S = C.CENTRE.stack;
     return HEAD + OVER + `
 uniform vec4 u_dst[6];
 uniform vec4 u_src[6];
@@ -358,7 +377,6 @@ uniform vec3 u_speedCol;
 uniform vec3 u_aa;
 uniform vec4 u_rule;
 uniform vec3 u_ruleCol;
-uniform vec4 u_stack;
 uniform sampler2D u_atlas;
 void main() {
     vec2 p = u_rect.xy + v_uv * u_rect.zw;
@@ -383,17 +401,6 @@ void main() {
     cap += (1.0 - smoothstep(1.0, 2.0, abs(end + 3.0))) + (1.0 - smoothstep(1.0, 2.0, abs(end - 2.0)));
     acc = over(acc, u_ruleCol, u_rule.w * stroke);
     acc = over(acc, vec3(0.98), u_rule.w * cap * (1.0 - smoothstep(2.4, 3.4, abs(ry))));
-    // Three folded bars, with an increasingly steep bevel towards the top.
-    if (u_stack.w > 0.5) {
-        for (int j = 0; j < 3; j++) {
-            float fj = float(j);
-            vec2 q = p - u_stack.xy;
-            float bend = max(0.0, q.x - ${f(S.w * 0.59)}) * (0.10 + 0.11 * fj);
-            float bottom = -fj * ${f(S.bar + S.barGap)} + bend;
-            float dist = max(max(-q.x, q.x - ${f(S.w)}), max(q.y - bottom, bottom - ${f(S.bar)} - q.y));
-            acc = over(acc, mix(u_ruleCol * 0.35, vec3(0.99), step(fj + 0.5, u_stack.z)), 1.0 - smoothstep(-0.5, 0.5, dist));
-        }
-    }
     if (which >= 0.0) {
         float v = texture2D(u_atlas, uv).r;
         float aa = which < 1.5 ? u_aa.x : (which < 2.5 ? u_aa.y : u_aa.z);

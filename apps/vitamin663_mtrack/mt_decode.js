@@ -96,6 +96,36 @@ const MODE_NAMES = {
     19: 'PHEV_HYBRID_COMFORT', 20: 'PHEV_ELECTRIC_STANDARD', 21: 'PHEV_ELECTRIC_INDIVIDUAL', 22: 'PHEV_BATTERYCONTROL',
     23: 'PHEV_SPORT_PLUS',
 };
+// Never derive these from the overall mode: Individual can mix the two settings.
+function chassisModes(v, enums) {
+    const result = { steering: null, suspension: null };
+    const seen = {};
+    function visit(obj, prefix, depth) {
+        if (!obj || typeof obj !== 'object' || depth > 6 || Array.isArray(obj)) return;
+        Object.keys(obj).forEach(key => {
+            const path = prefix + key, raw = obj[key];
+            if (raw && typeof raw === 'object') return visit(raw, path + '.', depth + 1);
+            if (/available|possible|supported|request|target|preset|config|default|memory|profile|last|previous/i.test(path)) return;
+            const kind = /steering|servotronic/i.test(path) ? 'steering' : /suspension|damper|damping/i.test(path) ? 'suspension' : null;
+            if (!kind || !/mode|setting|characteristic|program|actual|status|^(steering|suspension|dampers?)$/i.test(path)) return;
+            let name = enumOf(raw);
+            const map = enums && enums[path];
+            if (num(name) && map) {
+                const keys = Object.keys(map).filter(k => Number(map[k]) === name);
+                name = keys.length === 1 ? keys[0].toUpperCase() : null;
+            }
+            if (typeof name !== 'string' || /NOT_|INVALID|UNAVAILABLE|UNKNOWN|NO_/.test(name)) return;
+            const match = name.match(/(?:^|_)(COMFORT|SPORT)$/);
+            if (!match) return;
+            if (!seen[kind]) result[kind] = match[1];
+            else if (result[kind] !== match[1]) result[kind] = null;
+            seen[kind] = true;
+        });
+    }
+    visit(v, '', 0);
+    return result;
+}
+
 function driveModeRaw(v) { return rawOf(v, 'actualValueModeDrivingExperience'); }
 function driveMode(v) {
     const raw = enumOf(member(v, 'actualValueModeDrivingExperience'));
@@ -362,8 +392,22 @@ function dayNight(v) {
     return null;
 }
 
+// FES raw scalings: kit/runtime/car.js and the Sport display (docs/RESEARCH.md).
+function torque(v) {
+    const raw = member(v, 'actualValueTorqueCrankshaft');
+    return num(raw) && raw >= 0 && raw < 4095 ? Math.max(0, raw * 0.5 - 1023.5) : null;
+}
+function boost(v) {
+    const raw = member(v, 'displayBoostPressure');
+    return num(raw) && raw >= 0 && raw < 255 ? raw / 100 : null;
+}
+function powerPS(nm, rpm) {
+    return num(nm) && num(rpm) && rpm >= 0 ? nm * rpm * Math.PI / (30 * 735.49875) : null;
+}
+
 module.exports = {
-    rpm, speed, engineTemps, gearbox, gearSelection, program, programRaw, rawOf, driveMode, driveModeRaw, engineType, tank, ambient,
+    torque, boost, powerPS,
+    rpm, speed, engineTemps, gearbox, gearSelection, program, programRaw, rawOf, driveMode, driveModeRaw, chassisModes, engineType, tank, ambient,
     CORNERS, tyreUnit, tyreBar, tyrePressures, tyreTemps, anyCorner,
     toL100, bcAverage, bcTravel, clock, stalk, STALK_BC, bcSelection, ccEntries, ccCount, dayNight, MODE_NAMES,
     doors, doorMask, ccNames, ccId, ccEmpty, ccRed,

@@ -238,10 +238,19 @@ function draw(cv, x0, y0, k, m) {
         }
         if (view.show.acc) cruise(cv, P, k, view.uniforms.acc);
         const levels = view.uniforms.bg.u_setup;
+        if (levels[0] === -2) {
+            const PR = Pz('right');
+            for (let i = 0; i < 3; i++) for (let j = 0; j < 20; j++) {
+                const x = 1474 + 10.5 * j, y = 345 + 60 * i;
+                const color = j === view.uniforms.bg.u_peaks[i] ? '#ffd40f' :
+                    j + 0.5 > levels[i + 1] * 20 ? '#39434f' : j >= 16 ? '#ff4d3d' : j >= 8 ? '#ff1c26' : '#c70c17';
+                cv.quad([PR(x - 2, y + 5), PR(x + 3, y - 5), PR(x + 12, y - 5), PR(x + 7, y + 5)], color);
+            }
+        }
         if (levels[0] >= 0) levels.forEach((v, i) => {
-            for (let j = 0; j < (i === 3 ? 2 : 3); j++) {
+            for (let j = 0; j < (i >= 2 ? 2 : 3); j++) {
                 const SU = C.PANELS.setup, x = SU.x - 4 + SU.pitch * j, y = SU.top + SU.barY + SU.rowH * i;
-                const color = j + 1 === v ? (i < 2 ? '#ff4040' : '#ffffff') : hex(pal.silver, v ? 0.88 : 0.25);
+                const color = j + 1 === v ? '#ff4040' : hex(pal.silver, v ? 0.88 : 0.25);
                 const PR = Pz('right'); cv.quad([PR(x, y + 4), PR(x + 8, y - 4), PR(x + SU.bar + 8, y - 4), PR(x + SU.bar, y + 4)], color);
             }
         });
@@ -253,16 +262,11 @@ function draw(cv, x0, y0, k, m) {
         else if (style === 5) bmwBar(cv, P, k);
         if (msg[2]) triangle(cv, P, k, style === 5 ? [C.PANELS.doorNotice.tri[0], C.CAR.doorWindow.bar.triY] : style > 2 ? C.PANELS.doorNotice.tri : C.PANELS.message.tri, msg[2]);
         if (view.show.centre !== false) {
-            // gear, setup bars, rule, speed
+            // gear, rule, speed
             const gg = V.gearGlyphs(m.t || {});
             const gp = PC(CE.gear.x, CE.gear.baseline), spd = PC(CE.speed.x, CE.speed.baseline);
             cv.text(gg.big, gp[0], gp[1], CE.gear.cap * k * ZK * 1.42, hex(m.shift && m.shift.atPoint && m.shift.on && m.get('gearFlash') !== false ? pal.red : pal.value), { align: 'center', font: 'gear', literal: true });
-            if (gg.small) { const sp = PC(CE.gear.x - 62, CE.gear.baseline - CE.gear.cap + CE.stage.cap); cv.text(gg.small, sp[0], sp[1], CE.stage.cap * k * ZK * 1.42, hex(pal.silver), { align: 'right', font: 'gear', literal: true }); }
-            const st = view.uniforms.centre.u_stack;
-            for (let j = 0; j < 3; j++) {
-                const y = st[1] - CE.stack.bar - j * (CE.stack.bar + CE.stack.barGap), a = PC(st[0], y);
-                cv.roundRect(a[0], a[1], (CE.stack.w - Math.abs(j - 1) * 6) * k, CE.stack.bar * k, CE.stack.bar * k / 2, hex(pal.silver, j < st[2] ? 1 : 0.2));
-            }
+            if (gg.small) { const sp = PC(CE.gear.x - 48, CE.gear.baseline); cv.text(gg.small, sp[0], sp[1], CE.stage.cap * k * ZK * 1.42, hex(pal.silver), { align: 'right', font: 'gear', literal: true }); }
             const ra = PC(960 - CE.rule.half, CE.rule.y);
             cv.fillRect(ra[0], ra[1], CE.rule.half * 2 * k, 1, hex(pal.silver, 0.5));
             cv.text(m.speedText || '', spd[0], spd[1], CE.speed.cap * k * ZK * 1.42, hex(pal.value), { align: 'center', font: 'num', literal: true });

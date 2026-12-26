@@ -13,6 +13,12 @@ const C = require(A + 'mt_config');
 const settings = (o) => (k) => (Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);
 
 module.exports = {
+    'FES chassis: use declared enums only and ignore presets'() {
+        const v = { actualValueSteeringMode: 7, damping: { mode: 3 }, targetSteeringMode: 'SPORT' };
+        assert.deepStrictEqual(D.chassisModes(v), { steering: null, suspension: null });
+        assert.deepStrictEqual(D.chassisModes(v, { actualValueSteeringMode: { STEERING_COMFORT: 7 }, 'damping.mode': { SPORT: 3 } }),
+            { steering: 'COMFORT', suspension: 'SPORT' });
+    },
     'rpm and speed scale, invalid is null'() {
         assert.strictEqual(D.rpm({ actualValueRPMEngineCrankshaft: 3200 }), 800);
         assert.strictEqual(D.rpm({ actualValueRPMEngineCrankshaft: 0 }), 0);           // engine off: valid 0

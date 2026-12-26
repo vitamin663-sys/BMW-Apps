@@ -115,6 +115,45 @@ function go(S, key) {
 }
 
 const tests = {
+    async 'Chassis and fuel tabs show real raw values, manual capacity and changes'() {
+        const S = screen({ settings: { tankLitres: 52 } }), eng = engine(S.s);
+        try {
+            S.page.attach(eng);
+            eng._signal('FES', 'statusFESVehicleDynamicSwitchHMI', { actualValueSteeringMode: 'SPORT' });
+            eng._signal('FES', 'statusFESVehicleDynamicSwitchHMI', { actualValueSteeringMode: 'COMFORT' });
+            eng._signal('KombiIF', 'statusRangeTankStatus', { fluidLevelFuelTank: 26, range: 320 });
+            S.page.goTab('diag');
+            S.draw();
+            S.page.carSignals('chassis');
+            const read = () => texts(S, () => S.page.box.draw(new Recorder(1600, 520, {}))).map(t => t.s).join(' ');
+            assert.ok(read().includes('actualValueSteeringMode = COMFORT'));
+            S.page.carSignals('fuel');
+            const line = read();
+            assert.ok(line.includes('Tank (manual): 52 L') && line.includes('Gauge: 50%') && line.includes('fluidLevelFuelTank = 26'), line);
+            eng._signal('KombiIF', 'statusRangeTankStatus', { fluidLevelFuelTank: 255 });
+            assert.ok(eng.inspector.lines('fuel').join(' ').includes('Fuel: --'));
+            S.page.carSignals('changes');
+            assert.ok(read().includes('SPORT -> COMFORT'));
+            await S.push('W');
+            assert.strictEqual(eng.inspector.session, null);
+        } finally { S.stop(); }
+    },
+    async 'inspector watches approved read-only fields only while open'() {
+        const Inspector = require(path.join(APP, 'mt_inspector'));
+        let closed = 0, handler;
+        const watch = (i, n, h) => { handler = h; return { shutdown() { closed++; } }; };
+        const ins = new Inspector({ now: () => 0, source: { watch } }, [
+            { iface: 'Car', name: 'tankCapacity', group: 'fuel', enabled: true, access: 's' },
+            { iface: 'Car', name: 'tankSize', group: 'fuel', enabled: false }
+        ]);
+        await ins.open();
+        assert.deepStrictEqual(Object.keys(handler), ['tankCapacity']);
+        handler.tankCapacity(52);
+        ins.close();
+        handler.tankCapacity(65);
+        assert.strictEqual(closed, 1);
+        assert.strictEqual(ins.samples.get('Car.tankCapacity').data.get('value'), '52');
+    },
     async 'tank size: adjust litres in place by touch and controller, respecting saved values and limits'() {
         const S = screen();
         try {

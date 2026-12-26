@@ -75,7 +75,9 @@ the cluster with a phone. Write down what Diagnostics says at each step.
 Only after all of this works parked, try a short drive in SPORT on an empty road, with a passenger watching
 the cluster. Never change settings while driving.
 
-## After installing 0.6.2
+## After installing 0.6.3
+
+Check the Performance page against the vehicle readings. Verify that yellow peaks survive BC changes and automatic engine stops, then clear on the next drive-ready transition.
 
 While parked, confirm the original app is stopped. Select 52 L only for a matching tank. Compare all four offset-corrected tyre temperatures with BMW and switch between bar and psi. Temperatures should stay unchanged. If values disagree, restore the BMW display.
 

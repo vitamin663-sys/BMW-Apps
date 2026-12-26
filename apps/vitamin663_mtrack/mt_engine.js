@@ -30,6 +30,7 @@ const { Frost } = require('./mt_frost');
 const { DieselSim } = require('./mt_sim');
 const Sg = require('./mt_signals');
 const Probe = require('./mt_probe');
+const Inspector = require('./mt_inspector');
 const { flashOff } = require('./mt_sign');
 const { mono } = require('./mt_clock');
 let Targets = [];
@@ -65,6 +66,9 @@ class Engine extends EventEmitter {
         this.socketPath = o.socket || null;
         this.get = (k) => this.settings.get(k);
         this.tele = new Telemetry(this.now);
+        this.peaks = [0, 0, 0];
+        this.driveEnded = false;
+        this.inspector = new Inspector(this, Targets.diagnostics);
         this.bc = new BcButton();
         this.pages = new BcPages();
         this.peek = new Peek();
@@ -167,6 +171,7 @@ class Engine extends EventEmitter {
 
     /** crashed: the app is ending on an error (main.js), not because it was asked to. */
     stop(crashed) {
+        this.inspector.close();
         this.stopped = true;
         if (this.timer) clearTimeout(this.timer);
         if (this.killTimer) clearInterval(this.killTimer);
@@ -315,12 +320,15 @@ class Engine extends EventEmitter {
         const t = this.tele, now = this.now();
         this.heardAt[iface] = now;
         t.from = iface;
+        if (field === 'statusRangeTankStatus' || field === 'statusFESVehicleDynamicSwitchHMI') {
+            this.inspector.feed(field, v);
+        }
         switch (field) {
             case 'statusCarSpeed2': t.set('speed', D.speed(v)); break;
             case 'statusEngineSpeed2': {
                 const r = D.rpm(v);
                 if (num(r) && r !== t.get('rpm')) this.rate[polled ? 'read' : 'sent'].add(1, now);
-                t.set('rpm', r);
+                t.set('rpm', r); this._recordPeak(field);
                 if (num(r) && !this.demo) { this.lead.feed(r, now, 0); this.glide.feed(r, now); }      // (the demo has revs of its own)
                 break;
             }
@@ -355,9 +363,27 @@ class Engine extends EventEmitter {
                 if (raw !== this.progRaw) { this.progRaw = raw; this.log.info('gearbox programme: ' + raw + ' -> ' + (D.program(v) || 'neither S nor M')); this._gearProg(); }
                 break;
             }
+            case 'VehicleCondition': {
+                const state = v && v.statusConditionVehicle;
+                // Drive readiness survives automatic engine stops. Ignore unavailable states.
+                if ([1, 2, 3, 5, 7, 12, 'PARKEN_BN_NIO', 'PARKEN_BN_IO', 'STANDFUNKTIONEN_KUNDE_NICHT_IM_FZG',
+                    'WOHNEN', 'PRUEFEN_ANALYSE_DIAGNOSE', 'FAHRBEREITSCHAFT_BEENDEN'].indexOf(state) >= 0) {
+                    this.driveEnded = true;
+                } else if (this.driveEnded && [8, 10, 'FAHRBEREITSCHAFT_HERSTELLEN', 'FAHREN'].indexOf(state) >= 0) {
+                    this.driveEnded = false;
+                    this.peaks = [0, 0, 0];
+                    this.peakPending = { rpm: true, torque: true };
+                }
+                break;
+            }
+            case 'statusActualValueTorque2': t.set('torque', D.torque(v)); this._recordPeak(field); break;
+            case 'statusSwitchDriveDynamicSport2': t.set('boost', D.boost(v)); this._recordPeak(field); break;
             case 'statusFESVehicleDynamicSwitchHMI': {
                 const raw = D.driveModeRaw(v);
                 t.set('mode', D.driveMode(v));
+                const chassis = D.chassisModes(v, Targets.fes);
+                t.set('steering', chassis.steering);
+                t.set('suspension', chassis.suspension);
                 if (raw !== this.modeRaw) { this.modeRaw = raw; this.log.info('drive mode: ' + raw + ' -> ' + D.driveMode(v)); }
                 break;
             }
@@ -457,6 +483,28 @@ class Engine extends EventEmitter {
                 break;
             }
             default: break;
+        }
+    }
+
+    _recordPeak(field) {
+        if (this.driveEnded || this.demo) return;
+        const t = this.tele;
+        if (this.peakPending) {
+            if (field === 'statusEngineSpeed2') this.peakPending.rpm = false;
+            if (field === 'statusActualValueTorque2') this.peakPending.torque = false;
+        }
+        const now = this.now();
+        const recent = k => {
+            const at = t.validAt(k);
+            return at !== null && !(this.peakPending && this.peakPending[k]) &&
+                now >= at && now - at <= 1000 ? t.get(k) : null;
+        };
+        if (field === 'statusSwitchDriveDynamicSport2') {
+            this.peaks[2] = Math.max(this.peaks[2], recent('boost') || 0);
+        } else {
+            const tq = recent('torque');
+            this.peaks[1] = Math.max(this.peaks[1], tq || 0);
+            this.peaks[0] = Math.max(this.peaks[0], D.powerPS(tq, recent('rpm')) || 0);
         }
     }
 
@@ -790,6 +838,13 @@ class Engine extends EventEmitter {
             if (this.sig.up(Sg.KI_IFACE)) { this.kiUp = true; if (this.kiUpAt === null) this.kiUpAt = now; } else if (this.kiUp) this.kiGoneAt = now;
             this._providers(now);
             this._pollMoving(now);
+            if (!this.demo && !this.driveEnded && this.get('bcPage_performance') !== false &&
+                (this.get('bcMode') || 'mtrack') === 'mtrack' && now - (this.performanceAt || -1e12) >= 250) {
+                this.performanceAt = now;
+                ['torque', 'boost'].forEach(k => {
+                    if (this.tele.validAt(k) === null || now - this.tele.validAt(k) >= 250) this.sig.poll(k, now);
+                });
+            }
             // the tyres, while the tyre block is chosen (the car is not known to notify them)
             if ((this.get('leftBlock') || 'tyres') === 'tyres' && now - (this.tyrePollAt || -1e12) >= T.tyrePollMs) {
                 this.tyrePollAt = now;
@@ -866,11 +921,16 @@ class Engine extends EventEmitter {
     /** The car's values now; the clock run on from when the cluster last sent it. */
     _snap(now) {
         const t = this.tele.snapshot(T.gapHoldMs), c = t.clock;
+        t.peaks = this.peaks.slice();
         if (c && num(c.at)) {
             const ms = ((c.h * 60 + c.m) * 60 + (c.s || 0)) * 1000 + Math.max(0, now - c.at);
             const min = Math.floor(ms / 60000) % 1440;
             t.clock = { h: Math.floor(min / 60), m: min % 60 };
         }
+        ['torque', 'boost'].forEach(k => {
+            const at = this.tele.validAt(k);
+            if (at === null || now < at || now - at > 1000) t[k] = null;
+        });
         // the tyres, where they are read: over when no read has brought them for a while
         Object.keys(this.tyreRead).forEach((k) => { if (now - this.tele.validAt(k) > T.tyreStaleMs) t[k] = null; });
         return t;

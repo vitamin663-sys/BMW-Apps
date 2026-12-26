@@ -56,7 +56,7 @@ const TABS = [
 const LOOK_KEYS = ['palette', 'brightness', 'nightDim', 'nightLevel', 'blackLevel', 'revFill', 'frameRate', 'revFeel', 'scaleLabels', 'modeTag', 'speed2', 'speedCal', 'strip', 'gearWindowX', 'carBadge', 'badgeWindowX', 'badgeWindowY', 'carHold', 'carSign', 'limSymbol', 'accLook', 'carLim', 'clock24', 'tankLitres'];
 const RPM_KEYS = ['engineProfile', 'rpmMax', 'redline', 'warnBand', 'coldEngine', 'coldLimit', 'coldWarmC'];
 const SHIFT_KEYS = ['shiftLights', 'shiftStart', 'shiftPoint', 'shiftFlash', 'gearFlash', 'shiftStyle', 'shiftLead'];
-const BC_KEYS = ['bcMode', 'bcPeekSec', 'bcPage_setup', 'bcPage_trip', 'bcPage_range', 'bcPage_dist', 'bcPage_temps', 'leftBlock', 'pressureUnit', 'leftTop', 'leftBottom', 'rightTop', 'rightBottom'];
+const BC_KEYS = ['bcMode', 'bcPeekSec', 'bcPage_setup', 'bcPage_trip', 'bcPage_range', 'bcPage_dist', 'bcPage_temps', 'bcPage_performance', 'leftBlock', 'pressureUnit', 'leftTop', 'leftBottom', 'rightTop', 'rightBottom'];
 const MODE_KEYS = ['followMode', 'modeEcoPro', 'modeComfort', 'modeComfortPlus', 'modeSport', 'modeSportInd', 'modeSportPlus', 'modeAdaptive', 'modeFallback', 'fixedTheme'];
 const SAFETY_KEYS = ['enabled', 'autoStart', 'ccGuard', 'doorView', 'doorSec', 'coldSec', 'speedTimeout', 'watchdog', 'preload'];
 
@@ -244,7 +244,13 @@ class Page {
         h = h || 48;
         const base = y + Math.round(h / 2) + 6;
         cv.roundRect(x, y, w, h, 10, '#ffffff06');
-        cv.text(it.label, x + 18, base, 17, COL.text, { literal: true });
+        let label = it.label;
+        if (key === 'leftTop' || key === 'leftBottom') {
+            const first = key === 'leftTop';
+            label = this.get('leftBlock') === 'engine' ? (first ? 'Left block, top' : 'Left block, bottom')
+                : (first ? 'Below tyres, left' : 'Below tyres, right');
+        }
+        cv.text(label, x + 18, base, 17, COL.text, { literal: true });
         if (key === 'tankLitres') {
             const mid = x + w - 130;
             const adjust = (delta) => {
@@ -338,7 +344,11 @@ class Page {
         };
         // the lists of what comes from the car: made anew four times a second, not with each frame
         const fresh = (make) => { if (!o.lines || now - o.at >= 250) { o.at = now; o.lines = make(); } return o.lines; };
-        if (o.mode === 'live') {
+        const inspect = ['chassis', 'fuel', 'changes'].indexOf(o.mode) >= 0;
+        if (inspect) {
+            title = { chassis: 'Steering and suspension', fuel: 'Fuel and tank capacity', changes: 'Chassis and fuel changes - latest first' }[o.mode];
+            lines = fresh(() => this.eng && this.eng.inspector ? this.eng.inspector.lines(o.mode) : ['Engine unavailable']);
+        } else if (o.mode === 'live') {
             const n = live.targets.length;
             title = 'Car signals, live values' + (live.running && live.ready < n ? ' (reading ' + live.ready + ' of ' + n + ' interfaces)' : '');
             lines = n ? fresh(() => off.concat(about(), live.lines(CH))) : none;
@@ -367,7 +377,7 @@ class Page {
             lines = o.lines;
         }
         const build = buildLines(Targets, CH);
-        if (o.mode !== 'display') lines = build.head.concat(lines, build.left);
+        if (!inspect && o.mode !== 'display') lines = build.head.concat(lines, build.left);
         const per = Math.max(4, Math.floor((h - 122) / 20)), pages = Math.max(1, Math.ceil(lines.length / per));
         if (o.page >= pages) o.page = 0;
         cv.text(title + '   \u00b7   page ' + (o.page + 1) + ' of ' + pages, x + 22, y + 32, 18, '#ffffff', { font: 'bold', literal: true });
@@ -380,19 +390,19 @@ class Page {
             this.pill(cv, px, by, pw, 42, text, kind);
             places.push({ x: px, y: by, w: pw, h: 42, r: 21, act: this.g('button ' + text, run) });
         };
-        [['live', 'Live values', 150], ['history', 'History', 120], ['limiter', 'Limiter', 110], ['display', 'Display', 110], ['types', 'Types', 100], ['names', 'Names', 110]].forEach((m) => {
+        [['live', 'Live values', 150], ['history', 'History', 120], ['limiter', 'Limiter', 110], ['display', 'Display', 110], ['types', 'Types', 100], ['names', 'Names', 110], ['chassis', 'Chassis', 115], ['fuel', 'Fuel', 85], ['changes', 'Changes', 120]].forEach((m) => {
             button(bx, m[2], m[1], () => { this.carSignals(m[0]); return null; }, o.mode === m[0] ? 'primary' : '');
             bx += m[2] + 10;
         });
         button(bx, 140, 'Next page', () => { o.page = (o.page + 1) % pages; return null; }, '');
         button(bx + 150, 110, 'Close', () => 'close', '');
-        cv.text('Photograph every page. Read only.', bx + 280, by + 27, 14, COL.faint, { literal: true });
-        return { box: [x, y, w, h], places, at: 6 };
+        cv.text('Read only', bx + 280, by + 27, 14, COL.faint, { literal: true });
+        return { box: [x, y, w, h], places, at: 9 };
     }
     /** Shows a list: in the box that is open already, or in one of its own. */
     list(o) {
         this.overlay = o;
-        if (!this.box && !this.openBox(this.drawOverlay, () => { this.overlay = null; })) this.overlay = null;
+        if (!this.box && !this.openBox(this.drawOverlay, () => { if (this.eng && this.eng.inspector) this.eng.inspector.close(); this.overlay = null; })) this.overlay = null;
         this.kick();
     }
     /** What the head unit's interface list has about them: read at the first need and kept (it does not change while the app runs). */
@@ -419,6 +429,13 @@ class Page {
     carSignals(mode) {
         const log = this.ctx.log, live = this.live();
         const m = mode || (live.targets.length ? 'live' : 'names');
+        const inspector = this.eng && this.eng.inspector;
+        if (['chassis', 'fuel', 'changes'].indexOf(m) >= 0) {
+            this.list({ mode: m, page: 0 });
+            if (this.box && inspector) inspector.open();
+            return;
+        }
+        if (inspector) inspector.close();
         if (m === 'display') { this.list({ mode: m, page: 0 }); return; }
         if (m === 'live' || m === 'history' || m === 'limiter') {
             this.list({ mode: m, page: 0 });

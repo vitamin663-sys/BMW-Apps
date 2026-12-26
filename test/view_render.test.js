@@ -23,11 +23,27 @@ const inside = (r) => r.x >= 0 && r.y >= 0 && r.x + r.w <= C.PANEL.w && r.y + r.
 const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
 module.exports = {
-    'centre: reference setup bars and full glyph padding fit the layer'() {
+    'performance: decode, saturation, missing data and page change'() {
+        const D = require(A + 'mt_decode');
+        const show = (values) => build(Object.assign({}, T0, values), {}, { bc: { page: 'performance' } });
+        const torque = D.torque({ actualValueTorqueCrankshaft: 2647 });
+        const boost = D.boost({ displayBoostPressure: 125 });
+        const m = show({ torque, boost });
+        assert.strictEqual(m.texts.perf0.text, '167 PS');
+        assert.strictEqual(m.texts.perf1.text, '300 Nm');
+        assert.strictEqual(m.texts.perf2.text, '1.25 bar');
+        assert.deepStrictEqual(show({ torque: 720, rpm: 6000, boost: 2.54 }).uniforms.bg.u_setup, [-2, 1, 1, 1]);
+        const missing = show({ torque: D.torque({ actualValueTorqueCrankshaft: 4095 }), boost: D.boost({ displayBoostPressure: 255 }) });
+        assert.deepStrictEqual(missing.uniforms.bg.u_setup, [-2, -1, -1, -1]);
+        assert.strictEqual(show({ torque, rpm: null }).texts.perf0.text, '--');
+        assert.strictEqual(show({ boost: 0 }).texts.perf2.text, '0.00 bar');
+        assert.strictEqual(build(T0).texts.perf0.text, '');
+    },
+    'centre: full glyph padding fit the layer'() {
         for (let gear = 0; gear <= 8; gear++) {
             const c = build(Object.assign({}, T0, { gear, stage: gear ? 'D' : 'P', speed: 288 })).uniforms.centre;
             const [x, y, w, h] = c.u_rect;
-            assert.strictEqual(c.u_stack[0], 1044);
+            assert.ok(!('u_stack' in c));
             for (let i = 0; i < c.u_dst.length; i += 4) {
                 const [l, t, width, height] = c.u_dst.slice(i, i + 4);
                 if (!width) continue;
@@ -101,7 +117,10 @@ module.exports = {
         const extra = { bc: { page: 'setup' } };
         const v = build(T0, {}, extra);
         assert.deepStrictEqual(v.uniforms.bg.u_mSetup, [0]);
-        assert.deepStrictEqual([0, 1, 2, 3].map((i) => v.texts['setup' + i].text), ['SPORT', 'DRIVE', '104 °C', '38 L']);
+        assert.deepStrictEqual([0, 1, 2, 3].map((i) => v.texts['setup' + i].text), ['SPORT', 'DRIVE', '--', '--']);
+        const mixed = build(Object.assign({}, T0, { steering: 'SPORT', suspension: 'COMFORT' }), {}, extra);
+        assert.deepStrictEqual(mixed.uniforms.bg.u_setup, [2, 1, 2, 1]);
+        assert.deepStrictEqual([mixed.texts.setup2.text, mixed.texts.setup3.text], ['SPORT', 'COMFORT']);
         assert.deepStrictEqual(v.uniforms.bg.u_wheels, [1, -1, 1, 1]);
         assert.strictEqual(v.texts.odoLabel.text, '');
         assert.strictEqual(v.texts.title1.text, '');
@@ -122,7 +141,6 @@ module.exports = {
             const view = build(Object.assign({}, T0, { speed: 200 + 11 * i, gear: i + 1 }));
             const u = view.uniforms.centre;
             assert.ok(u.u_dst[20] + u.u_dst[22] < C.CENTRE.unit.x);
-            assert.ok(u.u_stack[0] + C.CENTRE.stack.w < C.CENTRE.rect.x + C.CENTRE.rect.w);
         }
         const art = S.panelSheet();
         assert.ok(art.data.some((v) => v === 255));
@@ -149,7 +167,6 @@ module.exports = {
         assert.strictEqual(v.uniforms.revL.u_rpm[0], -1, 'no rpm: no pointer');
         assert.strictEqual(v.texts.off.text, '', 'no rpm is not "OFF"');
         assert.strictEqual(v.texts.mode.text, '');
-        assert.strictEqual(v.uniforms.centre.u_stack[2], 0, 'no mode: no setup bars lit');
         const e = build({ speed: null, rpm: null }, { leftBlock: 'engine' });
         assert.strictEqual(e.texts.l1Value.text, '--');
         assert.strictEqual(e.texts.pFL.text, '');
@@ -167,6 +184,30 @@ module.exports = {
         assert.strictEqual(off.texts.r1Unit.text, 'l/100 km');
         assert.strictEqual(off.texts.odoValue.text, '23810');
     },
+    'view: engine temperatures below tyres only, with missing readings blanked'() {
+        const v = build(T0).texts;
+        assert.strictEqual(v.belowLeftReading.text, '104\u00b0C');
+        assert.strictEqual(v.belowRightReading.text, '90\u00b0C');
+        assert.strictEqual(build({}).texts.belowRightReading.text, '--');
+        const alt = build(T0, { leftBlock: 'engine' }).texts;
+        assert.strictEqual(alt.belowLeftReading.text + alt.belowRightCaption.text, '');
+    },
+
+    'view: BC left settings control the tyre footer independently and preserve the two-row layout'() {
+        const settings = { leftTop: 'fuelL', leftBottom: 'none' };
+        const v = build(T0, settings).texts;
+        assert.strictEqual(v.belowLeftCaption.text, 'FUEL');
+        assert.strictEqual(v.belowLeftReading.text, '38L');
+        assert.strictEqual(v.belowRightCaption.text + v.belowRightReading.text, '');
+        assert.strictEqual(v.pFL.text, '2.6');
+        const alt = build(T0, Object.assign({ leftBlock: 'engine' }, settings)).texts;
+        assert.strictEqual(alt.l1Value.text, '38');
+        assert.strictEqual(alt.belowLeftReading.text, '');
+        const swap = build(T0, { leftTop: 'coolant', leftBottom: 'oil' }).texts;
+        assert.strictEqual(swap.belowLeftCaption.text, 'COOLANT');
+        assert.strictEqual(swap.belowRightCaption.text, 'OIL');
+    },
+
     'view: pressure units change only the readings and header'() {
         const bar = build(T0).texts, psi = build(T0, { pressureUnit: 'psi' }).texts;
         assert.strictEqual(bar.tyreBar.text, 'bar');
@@ -179,15 +220,13 @@ module.exports = {
         assert.strictEqual(partial.pFR.text, '--');
     },
 
-    'view: the M layout\'s own readouts: km/h and mph, OFF, the setup bars, the tyres'() {
+    'view: the M layout\'s own readouts: km/h and mph, OFF, the tyres'() {
         const v = build(T0);
         assert.strictEqual(v.texts.speed2.text, '');
         assert.strictEqual(build(T0, { speed2: 'mph' }).texts.speed2.text, '54');                     // 87.4 km/h
         assert.strictEqual(build(T0, { speed2: 'off' }).texts.speed2.text, '');
         assert.strictEqual(v.texts.off.text, '');
         assert.strictEqual(build(Object.assign({}, T0, { rpm: 0 })).texts.off.text, 'OFF');
-        assert.strictEqual(v.uniforms.centre.u_stack[2], 2);               // SPORT
-        assert.strictEqual(build(T0, {}, { mode: 'sportplus' }).uniforms.centre.u_stack[2], 3);
         assert.deepStrictEqual([v.texts.pFL.text, v.texts.tFL.text], ['2.6', '27']);
         assert.ok(v.texts.pFR.color[0] > 0.9 && v.texts.pFR.color[2] < 0.3, 'FR 0.6 bar under its target: amber');
         assert.ok(v.texts.pFL.color[2] > 0.8, 'FL at its target: white');
@@ -623,7 +662,7 @@ module.exports = {
     },
     'view: the active cruise control in the tyre block\'s place while it is on'() {
         const A = C.PANELS.acc, L = C.PANELS.lim, on = (more, set, input) => build(T0, set, Object.assign({ acc: Object.assign({ state: 2, car: true, bars: 1, sym: 2, assist: true, set: 90 }, more) }, input));
-        const TYRES = ['tyreBar', 'tyreDeg', 'pFL', 'tFL', 'pFR', 'tFR', 'pRL', 'tRL', 'pRR', 'tRR'], texts = (v) => TYRES.map((n) => v.texts[n].text).join('');
+        const TYRES = ['belowLeftReading', 'belowLeftCaption', 'belowRightReading', 'belowRightCaption', 'tyreBar', 'tyreDeg', 'pFL', 'tFL', 'pFR', 'tFR', 'pRL', 'tRL', 'pRR', 'tRR'], texts = (v) => TYRES.map((n) => v.texts[n].text).join('');
         const off = build(T0), v = on();
         assert.deepStrictEqual([off.show.acc, on({ state: 0 }).show.acc, v.show.acc], [false, false, true]);
         assert.ok(texts(off).length > 20 && texts(on({ state: 0 })) === texts(off), 'the tyres while it is off');

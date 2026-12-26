@@ -119,6 +119,40 @@ function slotRig() {
 }
 
 module.exports = {
+    'performance peaks survive stop-start and reset on next drive'() {
+        const r = rig();
+        const condition = state => r.feed('de.bmw.infrastructure.VehicleCondition', 'VehicleCondition', { statusConditionVehicle: state });
+        const rpm = n => r.feed(CDS, 'statusEngineSpeed2', { actualValueRPMEngineCrankshaft: n * 4 });
+        condition(10);
+        rpm(3900);
+        r.feed(FES, 'statusActualValueTorque2', { actualValueTorqueCrankshaft: 2647 });
+        r.feed(FES, 'statusSwitchDriveDynamicSport2', { displayBoostPressure: 125 });
+        const peaks = () => r.eng._snap(r.now()).peaks;
+        const high = peaks();
+        assert.deepStrictEqual(high.map(Math.round), [167, 300, 1]);
+        assert.strictEqual(high[2], 1.25);
+        rpm(0);
+        condition(15);
+        condition('FAHREN');
+        r.feed(FES, 'statusSwitchDriveDynamicSport2', { displayBoostPressure: 20 });
+        assert.deepStrictEqual(peaks(), high);
+        condition(12);
+        condition('WOHNEN');
+        assert.deepStrictEqual(peaks(), high);
+        condition(8);
+        rpm(900);
+        assert.deepStrictEqual(peaks(), [0, 0, 0]);
+    },
+    'chassis: independent FES settings clear on a mode-only update'() {
+        const r = rig(), field = 'statusFESVehicleDynamicSwitchHMI';
+        r.feed(FES, field, { actualValueModeDrivingExperience: 3, actualValueSteeringMode: 'SPORT', actualValueSuspensionMode: 'COMFORT' });
+        const snap = r.eng.tele.snapshot(500);
+        assert.strictEqual(snap.steering, 'SPORT');
+        assert.strictEqual(snap.suspension, 'COMFORT');
+        r.feed(FES, field, { actualValueModeDrivingExperience: 1 });
+        assert.strictEqual(r.eng.tele.snapshot(500).steering, null);
+        assert.strictEqual(r.eng.tele.snapshot(500).suspension, null);
+    },
     'BMW\'s list: left alone for as long as it is open, and M Track is back as soon as it has closed'() {
         const r = slotRig();
         assert.ok(r.out.asked >= 1, 'asked once while M Track shows');

@@ -21,7 +21,7 @@ const PROVEN = {
 Object.assign(PROVEN, { ccList: 'rs', CentralLockingSystemAndPanelStatus: 's' });
 // app.json "signalsToTry": not yet seen to install on a car. The build on the head unit adds each only when BMW's own
 // interface generator takes it (tools/build_app.py); "signals" itself holds only what a car installed with. None now.
-const TO_TRY = {};
+const TO_TRY = { VehicleCondition: 's', statusActualValueTorque2: 'rs', statusSwitchDriveDynamicSport2: 'rs' };
 
 function jsFiles() { return fs.readdirSync(APP).filter((f) => /^(mt_.*|main)\.js$/.test(f) && !/^mt_font_/.test(f)); }
 
@@ -29,7 +29,7 @@ module.exports = {
     'identity: id, version, logging id, vendor'() {
         assert.strictEqual(app.id, 'vitamin663_mtrack');
         assert.strictEqual(app.title, 'M Track Custom');
-        assert.strictEqual(app.version, '0.6.2');
+        assert.strictEqual(app.version, '0.6.3');
         assert.strictEqual(app.loggingId, 'V6MT');
         assert.strictEqual(app.vendor, 'vitamin663-sys (Fork)');
         assert.strictEqual(app.autostart, true);
@@ -74,7 +74,7 @@ module.exports = {
         });
         // bcPage_<id> is built from the page list
         Object.keys(used).forEach((k) => assert.ok(keys[k], 'setting ' + k + ' (read in ' + used[k] + ') is not in app.json'));
-        ['bcPage_trip', 'bcPage_range', 'bcPage_dist', 'bcPage_temps'].forEach((k) => assert.ok(keys[k], k));
+        ['bcPage_trip', 'bcPage_range', 'bcPage_dist', 'bcPage_temps', 'bcPage_performance'].forEach((k) => assert.ok(keys[k], k));
     },
     'driving-mode defaults are the specified ones'() {
         const d = {};
